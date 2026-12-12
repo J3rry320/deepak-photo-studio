@@ -1,6 +1,6 @@
 import { getTranslations, getLocale } from 'next-intl/server';
 import { MediaSlot } from '@/components/MediaSlot';
-import { Reveal } from '@/components/ui/Reveal';
+import { Reveal, RoyalRule } from '@/components/ui/Reveal';
 import { landingMediaConfig } from '@/config/landing-media';
 
 export async function ProcessSection() {
@@ -34,20 +34,21 @@ export async function ProcessSection() {
   ];
 
   return (
-    <section className="px-6 sm:px-10 lg:px-12 py-12 sm:py-16 lg:py-20 border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)]/30">
+    <section className="px-6 sm:px-10 lg:px-12 py-14 sm:py-18 lg:py-24 border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)] transition-colors duration-300">
       <div className="max-w-7xl mx-auto space-y-10 sm:space-y-14">
         {/* Section Header */}
-        <Reveal className="max-w-2xl space-y-2.5">
+        <Reveal className="max-w-2xl space-y-3">
           <h2 className="font-display text-2xl sm:text-4xl text-[var(--color-highlight)] leading-tight">
             {t('process.title')}
           </h2>
-          <p className="font-body text-sm sm:text-base text-[var(--color-text-muted)] leading-relaxed">
+          <RoyalRule />
+          <p className="font-body text-sm sm:text-base text-[var(--color-text-muted)] leading-relaxed pt-1">
             {t('process.lead')}
           </p>
         </Reveal>
 
         {/* Widescreen 21:9 Cinematic Experience Frame */}
-        <Reveal delay={0.05}>
+        <Reveal delay={0.05} className="shadow-xs">
           <MediaSlot
             type={cinematicBanner.type}
             src={cinematicBanner.src}
@@ -63,9 +64,9 @@ export async function ProcessSection() {
             <Reveal
               key={step.num}
               delay={idx * 0.08}
-              className="space-y-3 border-t border-[var(--color-border)] pt-5"
+              className="space-y-3 border-t-2 border-[var(--color-border)] pt-5"
             >
-              <span className="font-display text-2xl sm:text-3xl text-[var(--color-accent)] block">
+              <span className="font-display text-3xl sm:text-4xl text-[var(--color-accent)] font-medium block">
                 {step.num}
               </span>
               <h3 className="font-display text-lg sm:text-xl text-[var(--color-highlight)] leading-snug">

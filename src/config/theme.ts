@@ -17,6 +17,22 @@ export interface ThemeColors {
   accentHover: string;
   accentGlow: string;
   highlight: string;
+
+  // Extended High-Contrast Surfaces & Tonal Layers
+  bgCinema: string;
+  bgCrimsonDark: string;
+  bgWarmParchment: string;
+  bgWarmLinen: string;
+  bgFooterDark: string;
+
+  // Extended Inverted Surface Tokens (WCAG AAA on Dark Surfaces)
+  textOnDarkPrimary: string;
+  textOnDarkMuted: string;
+  textOnDarkFaint: string;
+  accentOnDark: string;
+  accentOnDarkHover: string;
+  borderDark: string;
+  borderDarkSubtle: string;
 }
 
 export interface ThemeFontConfig {
@@ -50,6 +66,22 @@ export const activeTheme: ThemeDefinition = {
     accentHover: '#7A5200',         // Deep Burnished Gold
     accentGlow: 'transparent',      // Zero digital glow
     highlight: '#7D1117',           // Deep Royal Khandua Crimson Red (10.4:1 contrast)
+
+    // Extended High-Contrast Surfaces
+    bgCinema: '#140A0C',            // Deep Mahua Cinema Noir (4K Video Screening)
+    bgCrimsonDark: '#2E060A',       // Royal Khandua Crimson Night (Ceremonial Mandap)
+    bgWarmParchment: '#EFE5D5',     // Solid Warm Sandalwood Parchment
+    bgWarmLinen: '#E8DCCE',         // Solid Aged Mandap Linen
+    bgFooterDark: '#120809',        // Deep Grounding Mahua Midnight
+
+    // Extended Inverted Surface Tokens (WCAG AAA on Dark Surfaces)
+    textOnDarkPrimary: '#FAF7F2',   // Chandan Silk Ivory on dark (>15:1 contrast)
+    textOnDarkMuted: '#D9CEC1',     // Warm Sandalwood Linen on dark (>10:1 contrast)
+    textOnDarkFaint: '#A89888',     // Temple Stone Ash on dark (>6:1 contrast)
+    accentOnDark: '#E5B842',        // Luminous Temple Zari Gold on dark (>8.5:1 contrast)
+    accentOnDarkHover: '#F3C966',   // Radiant Burnished Gold on dark
+    borderDark: 'rgba(229, 184, 66, 0.22)', // Zari Gold Hairline
+    borderDarkSubtle: 'rgba(250, 247, 242, 0.12)', // Ivory Hairline
   },
   fonts: {
     displayFamily: 'var(--font-marcellus)',

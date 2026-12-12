@@ -3,6 +3,7 @@ import { Document, Model } from "mongoose";
 import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { withAdminApi } from "./guard";
+import { upstashDel } from "@/lib/cache/upstash";
 
 export interface CrudFactoryOptions<T extends Document> {
   model: Model<T>;
@@ -34,12 +35,28 @@ export function createAdminCrudHandlers<T extends Document>(
       // Invalidate Next.js 16 'use cache' tags
       if (entityName === "Testimonial") {
         revalidateTag("testimonials", "max");
+        upstashDel([
+          "testimonials:all:en",
+          "testimonials:all:or",
+          "testimonials:home:en",
+          "testimonials:home:or",
+        ]).catch(() => {});
       } else if (entityName === "BlogStory") {
         revalidateTag("stories", "max");
-        if (doc?.slug) revalidateTag(`story-${doc.slug}`, "max");
+        const keysToDel = ["stories:all:en", "stories:all:or"];
+        if (doc?.slug) {
+          revalidateTag(`story-${doc.slug}`, "max");
+          keysToDel.push(`story:${doc.slug}:en`, `story:${doc.slug}:or`);
+        }
+        upstashDel(keysToDel).catch(() => {});
       } else if (entityName === "Package") {
         revalidateTag("packages", "max");
-        if (doc?.slug) revalidateTag(`package-${doc.slug}`, "max");
+        const keysToDel = ["packages:all:en", "packages:all:or"];
+        if (doc?.slug) {
+          revalidateTag(`package-${doc.slug}`, "max");
+          keysToDel.push(`package:${doc.slug}:en`, `package:${doc.slug}:or`);
+        }
+        upstashDel(keysToDel).catch(() => {});
       }
     } catch (e) {
       console.warn(`[AdminCrud:${entityName}] Cache purge warning:`, e);

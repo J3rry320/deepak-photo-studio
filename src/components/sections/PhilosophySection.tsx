@@ -1,6 +1,6 @@
 import { getTranslations, getLocale } from 'next-intl/server';
 import { MediaSlot } from '@/components/MediaSlot';
-import { Reveal } from '@/components/ui/Reveal';
+import { Reveal, RoyalRule } from '@/components/ui/Reveal';
 import { landingMediaConfig } from '@/config/landing-media';
 
 export async function PhilosophySection() {
@@ -32,7 +32,7 @@ export async function PhilosophySection() {
   return (
     <section
       id="about"
-      className="relative px-6 sm:px-10 lg:px-12 py-12 sm:py-16 lg:py-20 border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)]/30"
+      className="relative px-6 sm:px-10 lg:px-12 py-14 sm:py-18 lg:py-24 border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)] transition-colors duration-300"
     >
       <span id="philosophy" className="sr-only" aria-hidden="true" />
       <div className="max-w-7xl mx-auto space-y-12 sm:space-y-16">
@@ -44,16 +44,17 @@ export async function PhilosophySection() {
               <h2 className="font-display text-2xl sm:text-4xl text-[var(--color-highlight)] leading-tight">
                 {t('philosophy.title')}
               </h2>
-              <p className="font-body text-sm sm:text-base text-[var(--color-text-muted)] leading-relaxed max-w-xl">
+              <RoyalRule />
+              <p className="font-body text-sm sm:text-base text-[var(--color-text-muted)] leading-relaxed max-w-xl pt-1">
                 {t('philosophy.lead')}
               </p>
             </div>
 
-            <div className="border-l-2 border-[var(--color-accent)] pl-5 sm:pl-6 py-1 space-y-2.5">
+            <div className="border-l-3 border-[var(--color-highlight)] pl-5 sm:pl-6 py-1 space-y-2.5">
               <blockquote className="font-display text-lg sm:text-xl lg:text-2xl text-[var(--color-highlight)] leading-relaxed">
                 {t('philosophy.quote')}
               </blockquote>
-              <p className="font-body text-xs uppercase tracking-[0.2em] text-[var(--color-accent)]">
+              <p className="font-body text-xs uppercase tracking-[0.2em] text-[var(--color-accent)] font-semibold">
                 {t('philosophy.author')}
               </p>
             </div>
@@ -62,7 +63,7 @@ export async function PhilosophySection() {
           {/* Right Column: Portrait Video + Staggered Landscape Frame */}
           <Reveal delay={0.1} className="lg:col-span-6">
             <div className="grid grid-cols-12 gap-3.5 sm:gap-4 items-start">
-              <div className="col-span-5">
+              <div className="col-span-5 shadow-xs">
                 <MediaSlot
                   type={leadPortraitVideo.type}
                   src={leadPortraitVideo.src}
@@ -71,7 +72,7 @@ export async function PhilosophySection() {
                   alt={isOr ? leadPortraitVideo.altOr : leadPortraitVideo.altEn}
                 />
               </div>
-              <div className="col-span-7 pt-4 sm:pt-8">
+              <div className="col-span-7 pt-4 sm:pt-8 shadow-xs">
                 <MediaSlot
                   type={secondaryLandscape.type}
                   src={secondaryLandscape.src}
@@ -89,7 +90,7 @@ export async function PhilosophySection() {
             <Reveal
               key={pillar.media.id}
               delay={idx * 0.08}
-              className="p-5 sm:p-6 border border-[var(--color-border)] bg-[var(--color-bg-primary)] flex flex-col justify-between space-y-4 transition-colors duration-300 hover:border-[var(--color-accent)]"
+              className="p-5 sm:p-6 border border-[var(--color-border)] bg-[var(--color-bg-primary)] shadow-2xs flex flex-col justify-between space-y-4 transition-all duration-300 hover:border-[var(--color-accent)] hover:shadow-xs"
             >
               <div className="space-y-4">
                 <MediaSlot

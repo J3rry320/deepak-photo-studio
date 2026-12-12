@@ -9,12 +9,16 @@ export interface MediaSlotProps {
   poster?: string;
   type?: 'image' | 'video';
   alt?: string;
-  aspectRatio?: '21/9' | '16/9' | '4/3' | '3/2' | '1/1' | '4/5' | '9/16' | string;
+  aspectRatio?: '21/9' | '16/9' | '16/10' | '4/3' | '3/2' | '1/1' | '4/5' | '3/4' | '9/16' | string;
   descriptor?: string;
   label?: string;
   className?: string;
   objectPosition?: string;
   priority?: boolean;
+  surface?: 'light' | 'dark';
+  fillContainer?: boolean;
+  sizes?: string;
+  mutePosition?: 'bottom-right' | 'top-right';
 }
 
 export function MediaSlot({
@@ -26,6 +30,10 @@ export function MediaSlot({
   className = '',
   objectPosition = 'object-center',
   priority = false,
+  surface = 'light',
+  fillContainer = false,
+  sizes = '(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw',
+  mutePosition = 'bottom-right',
 }: MediaSlotProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isMuted, setIsMuted] = useState(true);
@@ -42,8 +50,21 @@ export function MediaSlot({
     '9/16': 'aspect-[9/16]',
   };
 
-  const containerAspectClass = aspectClassMap[aspectRatio] || '';
-  const inlineAspectStyle = !aspectClassMap[aspectRatio] ? { aspectRatio } : undefined;
+  const containerAspectClass = fillContainer ? 'h-full' : (aspectClassMap[aspectRatio] || '');
+  const inlineAspectStyle =
+    !fillContainer && !aspectClassMap[aspectRatio] ? { aspectRatio } : undefined;
+
+  const isDark = surface === 'dark';
+  const frameSurfaceClasses = isDark
+    ? 'bg-[#220508] border-[var(--color-border-dark)] hover:border-[var(--color-accent-on-dark)]'
+    : 'bg-[var(--color-bg-secondary)] border-[var(--color-border)] hover:border-[var(--color-accent)]';
+  const innerRingClass = isDark
+    ? 'ring-[var(--color-border-dark)]/40'
+    : 'ring-[var(--color-border)]/40';
+  const mutePosClass = mutePosition === 'top-right' ? 'top-3 right-3' : 'bottom-3.5 right-3.5';
+  const muteBtnSurfaceClass = isDark
+    ? 'bg-[#2E060A]/90 border-[var(--color-border-dark)] text-[var(--color-text-on-dark-primary)] hover:text-[var(--color-accent-on-dark)] hover:border-[var(--color-accent-on-dark)]'
+    : 'bg-[var(--color-bg-primary)]/85 border-[var(--color-border)] text-[var(--color-highlight)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)]';
 
   const isVideoFile =
     type === 'video' ||
@@ -63,7 +84,7 @@ export function MediaSlot({
     return (
       <div
         style={inlineAspectStyle}
-        className={`group relative w-full overflow-hidden bg-[var(--color-bg-secondary)] border border-[var(--color-border)] transition-colors duration-500 hover:border-[var(--color-accent)] ${containerAspectClass} ${className}`}
+        className={`group relative w-full overflow-hidden border transition-colors duration-500 ${frameSurfaceClasses} ${containerAspectClass} ${className}`}
       >
         <video
           ref={videoRef}
@@ -83,12 +104,12 @@ export function MediaSlot({
           type="button"
           onClick={toggleMute}
           aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-          className="absolute bottom-3.5 right-3.5 z-20 w-8 h-8 flex items-center justify-center bg-[var(--color-bg-primary)]/85 backdrop-blur-xs border border-[var(--color-border)] text-[var(--color-highlight)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent)] transition-colors cursor-pointer"
+          className={`absolute ${mutePosClass} z-30 w-8 h-8 flex items-center justify-center backdrop-blur-xs border transition-colors cursor-pointer ${muteBtnSurfaceClass}`}
         >
           {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
         </button>
 
-        <div className="absolute inset-0 pointer-events-none ring-1 ring-inset ring-[var(--color-border)]/40 z-10" />
+        <div className={`absolute inset-0 pointer-events-none ring-1 ring-inset ${innerRingClass} z-10`} />
       </div>
     );
   }
@@ -98,17 +119,17 @@ export function MediaSlot({
     return (
       <div
         style={inlineAspectStyle}
-        className={`group relative w-full overflow-hidden bg-[var(--color-bg-secondary)] border border-[var(--color-border)] transition-colors duration-500 hover:border-[var(--color-accent)] ${containerAspectClass} ${className}`}
+        className={`group relative w-full overflow-hidden border transition-colors duration-500 ${frameSurfaceClasses} ${containerAspectClass} ${className}`}
       >
         <Image
           src={src}
           alt={alt}
           fill
           priority={priority}
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+          sizes={sizes}
           className={`object-cover transition-transform duration-700 group-hover:scale-[1.03] ${objectPosition}`}
         />
-        <div className="absolute inset-0 pointer-events-none ring-1 ring-inset ring-[var(--color-border)]/40 z-10" />
+        <div className={`absolute inset-0 pointer-events-none ring-1 ring-inset ${innerRingClass} z-10`} />
       </div>
     );
   }
@@ -124,13 +145,25 @@ export function MediaSlot({
     <div
       style={inlineAspectStyle}
       aria-label={alt}
-      className={`group relative w-full overflow-hidden flex items-center justify-center bg-[var(--color-bg-secondary)] border border-[var(--color-border)] select-none transition-colors duration-500 hover:border-[var(--color-accent)] ${containerAspectClass} ${className}`}
+      className={`group relative w-full overflow-hidden flex items-center justify-center border select-none transition-colors duration-500 ${frameSurfaceClasses} ${containerAspectClass} ${className}`}
     >
       {/* Subtle architectural inset mat frame */}
-      <div className="absolute inset-3 sm:inset-4 pointer-events-none border border-[var(--color-border)]/40 transition-colors duration-500 group-hover:border-[var(--color-accent)]/30" />
+      <div
+        className={`absolute inset-3 sm:inset-4 pointer-events-none border transition-colors duration-500 ${
+          isDark
+            ? 'border-[var(--color-border-dark)]/45 group-hover:border-[var(--color-accent-on-dark)]/40'
+            : 'border-[var(--color-border)]/40 group-hover:border-[var(--color-accent)]/30'
+        }`}
+      />
 
       {/* Minimalist silent emblem */}
-      <div className="relative z-10 w-10 h-10 rounded-full bg-[var(--color-bg-primary)]/80 border border-[var(--color-border)] flex items-center justify-center text-[var(--color-accent)]/70 group-hover:text-[var(--color-accent)] group-hover:scale-105 transition-all duration-300">
+      <div
+        className={`relative z-10 w-10 h-10 rounded-full border flex items-center justify-center group-hover:scale-105 transition-all duration-300 ${
+          isDark
+            ? 'bg-[var(--color-bg-crimson-dark)] border-[var(--color-border-dark)] text-[var(--color-accent-on-dark)]/80 group-hover:text-[var(--color-accent-on-dark)] group-hover:border-[var(--color-accent-on-dark)]'
+            : 'bg-[var(--color-bg-primary)]/80 border-[var(--color-border)] text-[var(--color-accent)]/70 group-hover:text-[var(--color-accent)]'
+        }`}
+      >
         {isCinemaPlaceholder ? (
           <Film className="w-4 h-4 stroke-[1.5]" />
         ) : (

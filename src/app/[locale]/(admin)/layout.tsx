@@ -1,3 +1,13 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Studio Admin Console',
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
+
 interface AdminLayoutProps {
   children: React.ReactNode;
 }

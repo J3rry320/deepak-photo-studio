@@ -45,6 +45,6 @@ export function proxy(request: NextRequest) {
 export default proxy;
 
 export const config = {
-  // Match only internationalized pathnames, ignore static files, api, _next
-  matcher: ['/', '/(en|or)/:path*', '/((?!api|_next|_vercel|.*\\..*).*)'],
+  // Match only internationalized pathnames, ignore static files, metadata icons, api, _next
+  matcher: ['/', '/(en|or)/:path*', '/((?!api|_next|_vercel|icon$|apple-icon$|.*\\..*).*)'],
 };

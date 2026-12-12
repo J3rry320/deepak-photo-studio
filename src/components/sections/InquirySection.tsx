@@ -5,11 +5,16 @@ import { useLocale, useTranslations } from 'next-intl';
 import { navigationConfig } from '@/config/navigation';
 import { WhatsAppIcon } from '@/components/SocialIcons';
 import { MediaSlot } from '@/components/MediaSlot';
-import { Reveal } from '@/components/ui/Reveal';
+import { Reveal, RoyalRule } from '@/components/ui/Reveal';
 import { landingMediaConfig } from '@/config/landing-media';
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
 
-export function InquirySection() {
+interface InquirySectionProps {
+  id?: string;
+  initialService?: string;
+}
+
+export function InquirySection({ id = 'inquire', initialService }: InquirySectionProps) {
   const t = useTranslations();
   const locale = useLocale();
   const isOr = locale === 'or';
@@ -24,7 +29,7 @@ export function InquirySection() {
     phone: '',
     weddingDate: '',
     location: '',
-    services: 'both',
+    services: initialService || 'both',
     notes: '',
   });
 
@@ -73,8 +78,8 @@ export function InquirySection() {
 
   return (
     <section
-      id="inquire"
-      className="px-6 sm:px-10 lg:px-12 py-12 sm:py-16 lg:py-20 border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)]/30"
+      id={id}
+      className="px-6 sm:px-10 lg:px-12 py-14 sm:py-18 lg:py-24 border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)] transition-colors duration-300"
     >
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
@@ -84,24 +89,27 @@ export function InquirySection() {
               <h2 className="font-display text-2xl sm:text-4xl text-[var(--color-highlight)] leading-tight">
                 {t('inquiry.title')}
               </h2>
-              <p className="font-body text-sm sm:text-base text-[var(--color-text-muted)] leading-relaxed">
+              <RoyalRule />
+              <p className="font-body text-sm sm:text-base text-[var(--color-text-muted)] leading-relaxed pt-1">
                 {t('inquiry.lead')}
               </p>
             </div>
 
-            <MediaSlot
-              type={portrait.type}
-              src={portrait.src}
-              aspectRatio="4/5"
-              alt={isOr ? portrait.altOr : portrait.altEn}
-              className="max-h-72"
-            />
+            <div className="shadow-xs">
+              <MediaSlot
+                type={portrait.type}
+                src={portrait.src}
+                aspectRatio="4/5"
+                alt={isOr ? portrait.altOr : portrait.altEn}
+                className="max-h-72"
+              />
+            </div>
 
             <a
               href={whatsappDirectUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 border border-[var(--color-accent)] bg-[var(--color-bg-primary)] hover:bg-[var(--color-accent)] text-[var(--color-highlight)] hover:text-[var(--color-bg-primary)] text-xs font-body uppercase tracking-[0.18em] transition-colors"
+              className="group w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 border border-[var(--color-accent)] bg-[var(--color-bg-primary)] hover:bg-[var(--color-accent)] text-[var(--color-highlight)] hover:text-[var(--color-bg-primary)] text-xs font-body uppercase tracking-[0.18em] transition-all shadow-2xs"
             >
               <WhatsAppIcon className="w-4 h-4 text-[var(--color-accent)] group-hover:text-[var(--color-bg-primary)] transition-colors" />
               <span>{t('inquiry.whatsappAction')}</span>
@@ -111,7 +119,7 @@ export function InquirySection() {
           {/* Right Column: Clean Editorial Booking Form */}
           <Reveal
             delay={0.08}
-            className="lg:col-span-7 p-5 sm:p-8 lg:p-10 border border-[var(--color-border)] bg-[var(--color-bg-primary)] shadow-2xs"
+            className="lg:col-span-7 p-5 sm:p-8 lg:p-10 border border-[var(--color-border)] bg-[var(--color-bg-primary)] shadow-sm"
           >
             {submitted ? (
               <div className="py-16 text-center space-y-4">

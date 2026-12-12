@@ -1,7 +1,9 @@
+import { cache } from 'react';
 import { cacheLife, cacheTag } from 'next/cache';
 import { connectToDatabase } from '@/lib/db/mongodb';
 import { BlogStory, IBlogStory, StoryCategory } from '@/models/BlogStory';
 import { aspectToRatio } from '@/lib/portfolio';
+import { cachedWithUpstash } from '@/lib/cache/upstash';
 
 export interface LocalizedGalleryImage {
   url: string;
@@ -38,8 +40,7 @@ export interface LocalizedStory {
   publishedAt?: string;
 }
 
-
-function toLocalizedStory(
+export function toLocalizedStory(
   doc: Partial<IBlogStory> | Record<string, unknown>,
   locale: string
 ): LocalizedStory {
@@ -83,15 +84,15 @@ function toLocalizedStory(
       decor: vendorCredits.decor ? String(vendorCredits.decor) : undefined,
     },
     seoKeywords: Array.isArray(r.seoKeywords) ? (r.seoKeywords as string[]) : [],
-    metaTitle: String(r.metaTitle || (isOdia ? r.titleOr : r.titleEn) || r.titleEn || ''),
-    metaDescription: String(r.metaDescription || (isOdia ? r.excerptOr : r.excerptEn) || r.excerptEn || ''),
+    metaTitle: String((isOdia ? r.metaTitleOr : r.metaTitleEn) || r.titleEn || ''),
+    metaDescription: String((isOdia ? r.metaDescriptionOr : r.metaDescriptionEn) || r.excerptEn || ''),
     publishedAt: r.publishedAt ? new Date(String(r.publishedAt)).toISOString() : undefined,
   };
 }
 
 /**
- * Returns all published blog stories directly from MongoDB,
- * cached using Next.js 16 'use cache' directive with cacheTag('stories').
+ * Returns all published blog stories localized for the requested locale directly from MongoDB,
+ * cached using Next.js 16 'use cache' and Upstash Redis.
  */
 export async function getAllPublishedStories(
   locale: string = 'en',
@@ -101,19 +102,31 @@ export async function getAllPublishedStories(
   cacheLife('hours');
   cacheTag('stories');
 
+  const cacheKey = `stories:all:${locale}${category ? `:${category}` : ''}`;
+
   try {
-    await connectToDatabase();
-    const query: Record<string, unknown> = { isPublished: true };
-    if (category && category !== 'all') {
-      query.category = category;
-    }
+    return await cachedWithUpstash(
+      cacheKey,
+      async () => {
+        await connectToDatabase();
+        const query: Record<string, unknown> = { isPublished: true };
+        if (category && category !== 'all') {
+          query.category = category;
+        }
 
-    const docs = await BlogStory.find(query)
-      .sort({ weddingDate: -1, createdAt: -1 })
-      .lean();
+        const docs = await BlogStory.find(query)
+          .sort({ publishedAt: -1, createdAt: -1 })
+          .lean();
 
-    return docs.map((doc) =>
-      toLocalizedStory(doc as unknown as Record<string, unknown>, locale)
+        if (docs && docs.length > 0) {
+          return docs.map((doc) =>
+            toLocalizedStory(doc as unknown as Record<string, unknown>, locale)
+          );
+        }
+
+        return [];
+      },
+      7 * 24 * 60 * 60
     );
   } catch (err) {
     console.warn('[Stories] Database connection unavailable:', err);
@@ -122,9 +135,10 @@ export async function getAllPublishedStories(
 }
 
 /**
- * Returns a single published story by slug directly from MongoDB.
+ * Returns a specific story by slug localized for the requested locale directly from MongoDB,
+ * cached using Next.js 16 'use cache' and Upstash Redis.
  */
-export async function getStoryBySlug(
+async function fetchStoryBySlug(
   locale: string,
   slug: string
 ): Promise<LocalizedStory | undefined> {
@@ -134,18 +148,27 @@ export async function getStoryBySlug(
   cacheTag(`story-${slug}`);
 
   try {
-    await connectToDatabase();
-    const doc = await BlogStory.findOne({ slug, isPublished: true }).lean();
-    if (!doc) {
-      return undefined;
-    }
+    const story = await cachedWithUpstash(
+      `story:${slug}:${locale}`,
+      async () => {
+        await connectToDatabase();
+        const doc = await BlogStory.findOne({ slug, isPublished: true }).lean();
+        if (doc) {
+          return toLocalizedStory(doc as unknown as Record<string, unknown>, locale);
+        }
+        return null;
+      },
+      7 * 24 * 60 * 60
+    );
 
-    return toLocalizedStory(doc as unknown as Record<string, unknown>, locale);
+    return story || undefined;
   } catch (err) {
     console.warn(`[Stories] Database connection unavailable for slug ${slug}:`, err);
     return undefined;
   }
 }
+
+export const getStoryBySlug = cache(fetchStoryBySlug);
 
 /**
  * Returns all published story slugs directly from MongoDB for SSG generateStaticParams()
@@ -158,9 +181,12 @@ export async function getAllStorySlugs(): Promise<string[]> {
   try {
     await connectToDatabase();
     const docs = await BlogStory.find({ isPublished: true }).select('slug').lean();
-    return docs.map((s) => String(s.slug));
+    if (docs && docs.length > 0) {
+      return docs.map((s) => String(s.slug));
+    }
   } catch (err) {
     console.warn('[Stories] Database connection unavailable for slugs:', err);
-    return [];
   }
+
+  return [];
 }

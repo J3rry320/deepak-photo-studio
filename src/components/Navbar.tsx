@@ -16,16 +16,16 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-[var(--color-bg-primary)]/95 backdrop-blur-md border-b border-[var(--color-border)] transition-all duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand identity */}
-        <div className="flex flex-col justify-center min-w-0">
-          <Link href="/" className="group inline-flex flex-col">
-            <span className="font-display text-[16px] sm:text-xl lg:text-[22px] tracking-[0.04em] sm:tracking-[0.08em] lg:tracking-[0.1em] text-[var(--color-highlight)] group-hover:text-[var(--color-accent)] transition-colors leading-tight truncate">
+        <div className="flex flex-col justify-center min-w-0 flex-1 lg:flex-initial">
+          <Link href="/" className="group inline-flex flex-col min-w-0 max-w-full">
+            <span className="font-display text-[15px] sm:text-xl lg:text-[22px] tracking-[0.04em] sm:tracking-[0.08em] lg:tracking-[0.1em] text-[var(--color-highlight)] group-hover:text-[var(--color-accent)] transition-colors leading-tight truncate">
               {navigationConfig.brand.name}
             </span>
             <span
-              className={`text-[7.5px] sm:text-[9px] uppercase text-[var(--color-text-muted)] font-body whitespace-nowrap mt-0.5 ${
-                isOdia ? 'tracking-normal' : 'tracking-[0.14em] sm:tracking-[0.2em]'
+              className={`text-[7.5px] sm:text-[9px] uppercase text-[var(--color-text-muted)] font-body truncate mt-0.5 ${
+                isOdia ? 'tracking-normal' : 'tracking-[0.12em] sm:tracking-[0.2em]'
               }`}
             >
               {t(navigationConfig.brand.subtitleKey)}

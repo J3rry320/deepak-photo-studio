@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import { LocalizedPortfolioItem } from '@/lib/portfolio';
 import { MediaSlot } from '@/components/MediaSlot';
-import { Link } from '@/i18n/navigation';
-import { ArrowUpRight } from 'lucide-react';
+import { Camera } from 'lucide-react';
+import { PageHeader, FilterTabs, CtaBanner, EmptyState } from '@/components/ui';
 
 interface PortfolioGalleryClientProps {
   items: LocalizedPortfolioItem[];
@@ -15,64 +15,75 @@ export function PortfolioGalleryClient({ items }: PortfolioGalleryClientProps) {
   const t = useTranslations();
   const [activeTab, setActiveTab] = useState<string>('all');
 
-  const categories = [
-    { key: 'all', labelKey: 'portfolioPage.filterAll' },
-    { key: 'mandap_rituals', labelKey: 'portfolioPage.filterCeremony' },
-    { key: 'candid_portraiture', labelKey: 'portfolioPage.filterPortraits' },
-    { key: 'twilight_celebration', labelKey: 'portfolioPage.filterCelebration' },
-    { key: 'cinematic_reels', labelKey: 'portfolioPage.filterCinema' },
-    { key: 'analog_stills', labelKey: 'portfolioPage.filterAnalog' },
-  ];
+  const categories = useMemo(
+    () => [
+      { id: 'all', label: t('portfolioPage.filterAll'), count: items.length },
+      {
+        id: 'mandap_rituals',
+        label: t('portfolioPage.filterCeremony'),
+        count: items.filter((i) => i.category === 'mandap_rituals').length,
+      },
+      {
+        id: 'candid_portraiture',
+        label: t('portfolioPage.filterPortraits'),
+        count: items.filter((i) => i.category === 'candid_portraiture').length,
+      },
+      {
+        id: 'twilight_celebration',
+        label: t('portfolioPage.filterCelebration'),
+        count: items.filter((i) => i.category === 'twilight_celebration').length,
+      },
+      {
+        id: 'cinematic_reels',
+        label: t('portfolioPage.filterCinema'),
+        count: items.filter((i) => i.category === 'cinematic_reels').length,
+      },
+      {
+        id: 'analog_stills',
+        label: t('portfolioPage.filterAnalog'),
+        count: items.filter((i) => i.category === 'analog_stills').length,
+      },
+    ],
+    [items, t]
+  );
 
-  const filteredItems = items.filter((item) => {
-    if (activeTab === 'all') return true;
-    return item.category === activeTab;
-  });
+  const filteredItems = useMemo(() => {
+    if (activeTab === 'all') return items;
+    return items.filter((item) => item.category === activeTab);
+  }, [items, activeTab]);
 
   return (
     <>
-      {/* Editorial Masthead */}
-      <header className="px-6 sm:px-10 lg:px-12 pt-20 sm:pt-28 pb-16 border-b border-[var(--color-border)] bg-[var(--color-bg-secondary)]/30">
-        <div className="max-w-5xl mx-auto space-y-6 text-center sm:text-left">
-          <span className="text-[11px] font-body uppercase tracking-[0.2em] text-[var(--color-accent)] font-semibold">
-            Visual Archive
-          </span>
-
-          <h1 className="font-display text-4xl sm:text-6xl text-[var(--color-highlight)] leading-tight">
-            {t('portfolioPage.title')}
-          </h1>
-
-          <p className="font-body text-base sm:text-lg text-[var(--color-text-muted)] max-w-3xl leading-relaxed">
-            {t('portfolioPage.lead')}
-          </p>
-
-          {/* Category Filter Tabs */}
-          <div className="pt-4 flex flex-wrap items-center gap-2 border-t border-[var(--color-border)]/50">
-            {categories.map((cat) => (
-              <button
-                key={cat.key}
-                onClick={() => setActiveTab(cat.key)}
-                className={`px-4 py-2 text-xs font-body uppercase tracking-[0.16em] transition-colors cursor-pointer border ${
-                  activeTab === cat.key
-                    ? 'bg-[var(--color-accent)] border-[var(--color-accent)] text-[#ffffff] font-semibold'
-                    : 'bg-[var(--color-bg-primary)] border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-highlight)]'
-                }`}
-              >
-                {t(cat.labelKey)}
-              </button>
-            ))}
-          </div>
+      {/* Editorial Masthead with Filter Tabs */}
+      <PageHeader
+        title={t('portfolioPage.title')}
+        description={t('portfolioPage.lead')}
+        align="left"
+        maxWidth="5xl"
+      >
+        <div className="pt-4 border-t border-[var(--color-border)]/50">
+          <FilterTabs
+            tabs={categories}
+            activeTab={activeTab}
+            onChange={setActiveTab}
+            align="left"
+            ariaLabel="Filter portfolio categories"
+          />
         </div>
-      </header>
+      </PageHeader>
 
       {/* Grid Display */}
-      <main className="px-6 sm:px-10 lg:px-12 py-16 sm:py-24">
+      <section className="px-6 sm:px-10 lg:px-12 py-16 sm:py-24">
         <div className="max-w-7xl mx-auto">
           {filteredItems.length === 0 ? (
-            <div className="py-24 text-center border border-[var(--color-border)] bg-[var(--color-bg-secondary)] p-8">
-              <p className="font-body text-sm text-[var(--color-text-muted)]">
-                {t('portfolioPage.empty')}
-              </p>
+            <div className="py-12">
+              <EmptyState
+                icon={<Camera className="w-6 h-6" />}
+                title={t('portfolioPage.empty')}
+                description={t('hero.lead')}
+                actionLabel={t('hero.ctaInquire')}
+                actionHref="/contact"
+              />
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -106,26 +117,21 @@ export function PortfolioGalleryClient({ items }: PortfolioGalleryClientProps) {
           )}
 
           {/* Bottom Inquire Banner */}
-          <div className="mt-20 p-8 sm:p-12 border border-[var(--color-border)] bg-[var(--color-bg-secondary)] flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-            <div className="space-y-2">
-              <h3 className="font-display text-2xl text-[var(--color-highlight)]">
-                Planning Your Wedding Celebration in Odisha?
-              </h3>
-              <p className="font-body text-xs sm:text-sm text-[var(--color-text-muted)]">
-                Our 3-artist Cuttack crew travels across all 30 districts of Odisha.
-              </p>
-            </div>
-
-            <Link
-              href="/#inquire"
-              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-[#ffffff] text-xs font-body font-semibold uppercase tracking-[0.2em] transition-colors shrink-0"
-            >
-              <span>{t('hero.ctaInquire')}</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
+          <div className="mt-20">
+            <CtaBanner
+              variant="contained"
+              align="between"
+              title="Planning Your Wedding Celebration in Odisha?"
+              description="Our 3-artist Cuttack crew travels across all 30 districts of Odisha."
+              primaryAction={{
+                label: t('hero.ctaInquire'),
+                href: '/contact',
+                showArrow: true,
+              }}
+            />
           </div>
         </div>
-      </main>
+      </section>
     </>
   );
 }

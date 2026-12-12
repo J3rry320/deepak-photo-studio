@@ -1,7 +1,9 @@
+import { cache } from 'react';
 import { cacheLife, cacheTag } from 'next/cache';
 import { LocalizedPackage, ServiceItem } from '@/types/service';
 import { connectToDatabase } from '@/lib/db/mongodb';
 import { Package, IPackage } from '@/models/Package';
+import { cachedWithUpstash } from '@/lib/cache/upstash';
 
 // Helper to convert DB package document to LocalizedPackage for the active locale
 export function toLocalizedPackage(
@@ -95,7 +97,7 @@ export function toLocalizedPackage(
 
 /**
  * Returns all active packages localized for the requested locale directly from MongoDB,
- * cached using Next.js 16 'use cache' directive with cacheTag('packages').
+ * cached using Next.js 16 'use cache' and Upstash Redis (7-day persistent cache).
  */
 export async function getAllServices(locale: string = 'en'): Promise<LocalizedPackage[]> {
   'use cache';
@@ -103,9 +105,18 @@ export async function getAllServices(locale: string = 'en'): Promise<LocalizedPa
   cacheTag('packages');
 
   try {
-    await connectToDatabase();
-    const docs = await Package.find({ isActive: true }).sort({ displayOrder: 1 }).lean();
-    return docs.map((pkg) => toLocalizedPackage(pkg as unknown as Record<string, unknown>, locale));
+    return await cachedWithUpstash(
+      `packages:all:${locale}`,
+      async () => {
+        await connectToDatabase();
+        const docs = await Package.find({ isActive: true }).sort({ displayOrder: 1 }).lean();
+        if (docs && docs.length > 0) {
+          return docs.map((pkg) => toLocalizedPackage(pkg as unknown as Record<string, unknown>, locale));
+        }
+        return [];
+      },
+      7 * 24 * 60 * 60
+    );
   } catch (err) {
     console.warn('[Services] Database connection unavailable:', err);
     return [];
@@ -114,9 +125,9 @@ export async function getAllServices(locale: string = 'en'): Promise<LocalizedPa
 
 /**
  * Returns a specific package by slug localized for the requested locale directly from MongoDB,
- * cached using Next.js 16 'use cache' directive.
+ * cached using Next.js 16 'use cache' and Upstash Redis.
  */
-export async function getServiceBySlug(
+async function fetchServiceBySlug(
   locale: string,
   slug: string
 ): Promise<LocalizedPackage | undefined> {
@@ -126,17 +137,27 @@ export async function getServiceBySlug(
   cacheTag(`package-${slug}`);
 
   try {
-    await connectToDatabase();
-    const doc = await Package.findOne({ slug, isActive: true }).lean();
-    if (!doc) {
-      return undefined;
-    }
-    return toLocalizedPackage(doc as unknown as Record<string, unknown>, locale);
+    const pkg = await cachedWithUpstash(
+      `package:${slug}:${locale}`,
+      async () => {
+        await connectToDatabase();
+        const doc = await Package.findOne({ slug, isActive: true }).lean();
+        if (doc) {
+          return toLocalizedPackage(doc as unknown as Record<string, unknown>, locale);
+        }
+        return null;
+      },
+      7 * 24 * 60 * 60
+    );
+
+    return pkg || undefined;
   } catch (err) {
     console.warn(`[Services] Database connection unavailable for slug ${slug}:`, err);
     return undefined;
   }
 }
+
+export const getServiceBySlug = cache(fetchServiceBySlug);
 
 /**
  * Returns all active package slugs directly from MongoDB for SSG generateStaticParams()
@@ -149,9 +170,12 @@ export async function getAllServiceSlugs(): Promise<string[]> {
   try {
     await connectToDatabase();
     const docs = await Package.find({ isActive: true }).select('slug').lean();
-    return docs.map((s) => String(s.slug));
+    if (docs && docs.length > 0) {
+      return docs.map((s) => String(s.slug));
+    }
   } catch (err) {
     console.warn('[Services] Database connection unavailable for slugs:', err);
-    return [];
   }
+
+  return [];
 }

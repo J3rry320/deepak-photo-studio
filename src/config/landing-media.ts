@@ -9,11 +9,9 @@
  */
 
 import { LocalizedPortfolioItem } from '@/lib/portfolio';
-import { LocalizedPackage } from '@/types/service';
-import { LocalizedTestimonial } from '@/lib/testimonials';
 
 export type MediaType = 'image' | 'video';
-export type AspectRatioToken = '21/9' | '16/9' | '3/2' | '4/3' | '1/1' | '4/5' | '9/16';
+export type AspectRatioToken = '21/9' | '16/9' | '16/10' | '3/2' | '4/3' | '1/1' | '4/5' | '3/4' | '9/16';
 
 export interface MediaConfigSlot {
   id: string;
@@ -28,17 +26,17 @@ export interface MediaConfigSlot {
 
 export const landingMediaConfig = {
   /**
-   * Section 2: Works & Cinema Showcase
-   * Includes a 21:9 widescreen highlight film, two 9:16 portrait reels,
-   * and curated editorial stills.
+   * Section 2: Works & Cinema Bento Showcase
+   * Includes a 16:9 widescreen highlight film, two 9:16 portrait reels,
+   * and curated editorial stills arranged in an adaptive Bento Grid.
    */
   works: {
     featuredCinema: {
       id: 'works-featured-cinema',
       type: 'video' as MediaType,
-      src: '', // Replace with 16:9 or 21:9 4K wedding highlight film (.mp4)
+      src: '', // Replace with 16:9 4K wedding highlight film (.mp4)
       poster: '',
-      aspectRatio: '21/9' as AspectRatioToken,
+      aspectRatio: '16/9' as AspectRatioToken,
       altEn: 'Cinematic 4K Odia Wedding Highlight Film across Cuttack and Puri',
       altOr: 'କଟକ ଓ ପୁରୀରେ ସୁଟ୍ ହୋଇଥିବା 4K ଓଡ଼ିଆ ବାହାଘର ସିନେମା ଭିଡିଓ',
     },
@@ -263,7 +261,7 @@ export const staticPortfolioArchive: RawPortfolioConfigItem[] = [
     titleOr: 'ପୁରୀର ପବିତ୍ର ବେଦୀ ଓ ସିନ୍ଦୂର ଦାନ ମୁହୂର୍ତ୍ତ',
     category: 'mandap_rituals',
     aspect: 'landscape',
-    src: '/assets/images/Landing.png',
+    src: '/assets/images/Deepu_compressed.jpg',
     filmStock: 'Kodak Portra 400 Color Film',
     locationEn: 'Puri, Odisha',
     locationOr: 'ପୁରୀ, ଓଡ଼ିଶା',
@@ -289,7 +287,7 @@ export const staticPortfolioArchive: RawPortfolioConfigItem[] = [
     titleOr: 'ଭୁବନେଶ୍ୱରରେ ପବିତ୍ର ହସ୍ତଗଣ୍ଠି ଓ ବୈଦିକ ଶପଥ',
     category: 'mandap_rituals',
     aspect: 'portrait',
-    src: '/assets/images/Landing.png',
+    src: '/assets/images/Deepu_compressed5.jpg',
     filmStock: 'Fuji 400H Color Palette',
     locationEn: 'Bhubaneswar, Odisha',
     locationOr: 'ଭୁବନେଶ୍ୱର, ଓଡ଼ିଶା',
@@ -302,7 +300,7 @@ export const staticPortfolioArchive: RawPortfolioConfigItem[] = [
     titleOr: 'ହଳଦୀର ହସଖୁସି ଓ ଖଣ୍ଡୁଆ ପାଟ ଅଳତା ସାଜ',
     category: 'candid_portraiture',
     aspect: 'portrait',
-    src: '/assets/images/Landing.png',
+    src: '/assets/images/Deepu_compressed2.jpg',
     filmStock: '35mm Prime Lens',
     locationEn: 'Cuttack, Odisha',
     locationOr: 'କଟକ, ଓଡ଼ିଶା',
@@ -315,7 +313,7 @@ export const staticPortfolioArchive: RawPortfolioConfigItem[] = [
     titleOr: 'କଟକର ତାରାକସି ମଥାମଣି ଓ କନ୍ୟା ଶୃଙ୍ଗାର',
     category: 'candid_portraiture',
     aspect: 'portrait',
-    src: '/assets/images/Landing.png',
+    src: '/assets/images/Deepu_compressed3.jpg',
     filmStock: 'Kodak Portra 160 Soft Skin Tone',
     locationEn: 'Cuttack, Odisha',
     locationOr: 'କଟକ, ଓଡ଼ିଶା',
@@ -328,7 +326,7 @@ export const staticPortfolioArchive: RawPortfolioConfigItem[] = [
     titleOr: 'ବେଦୀକୁ ଯିବା ପୂର୍ବରୁ ମାଆଙ୍କ ସ୍ନେହଭରା ଆଶୀର୍ବାଦ',
     category: 'candid_portraiture',
     aspect: 'landscape',
-    src: '/assets/images/Landing.png',
+    src: '/assets/images/Deepu_compressed9.jpg',
     filmStock: '35mm Ambient Tones',
     locationEn: 'Angul, Odisha',
     locationOr: 'ଅନୁଗୁଳ, ଓଡ଼ିଶା',
@@ -341,7 +339,7 @@ export const staticPortfolioArchive: RawPortfolioConfigItem[] = [
     titleOr: 'କଟକର ଉତ୍ସାହଭରା ବରଯାତ୍ରୀ ଓ ବାଜା-ରୋଶଣୀ',
     category: 'twilight_celebration',
     aspect: 'landscape',
-    src: '/assets/images/Landing.png',
+    src: '/assets/images/Deepu_compressed8.jpg',
     filmStock: 'Cinematic 4K 60fps Prime',
     locationEn: 'Cuttack, Odisha',
     locationOr: 'କଟକ, ଓଡ଼ିଶା',
@@ -354,7 +352,7 @@ export const staticPortfolioArchive: RawPortfolioConfigItem[] = [
     titleOr: 'ମହାନଦୀ କୂଳରେ ରାଜକୀୟ ରିସେପ୍ସନ୍ ସମାରୋହ',
     category: 'twilight_celebration',
     aspect: 'landscape',
-    src: '/assets/images/Landing.png',
+    src: '/assets/images/Deepu_compressed.jpg',
     filmStock: 'Low-light Prime Lens',
     locationEn: 'Cuttack, Odisha',
     locationOr: 'କଟକ, ଓଡ଼ିଶା',
@@ -367,7 +365,7 @@ export const staticPortfolioArchive: RawPortfolioConfigItem[] = [
     titleOr: 'ସନ୍ଧ୍ୟା ଆତସବାଜି ଓ ପରିବାରର ଖୁସି ନୃତ୍ୟ',
     category: 'twilight_celebration',
     aspect: 'portrait',
-    src: '/assets/images/Landing.png',
+    src: '/assets/images/Deepu_compressed4.jpg',
     filmStock: 'Cinematic Ambient Light',
     locationEn: 'Balasore, Odisha',
     locationOr: 'ବାଲେଶ୍ୱର, ଓଡ଼ିଶା',
@@ -380,7 +378,7 @@ export const staticPortfolioArchive: RawPortfolioConfigItem[] = [
     titleOr: 'କୋଣାର୍କ ମେରାଇନ୍ ଡ୍ରାଇଭ୍ ସୂର୍ଯ୍ୟାସ୍ତ କପଲ୍ କାହାଣୀ',
     category: 'cinematic_reels',
     aspect: 'landscape',
-    src: '/assets/images/Landing.png',
+    src: '/assets/images/Deepu_compressed9.jpg',
     filmStock: '35mm Analog Prime & 4K Reel',
     locationEn: 'Konark Coastline, Odisha',
     locationOr: 'କୋଣାର୍କ, ଓଡ଼ିଶା',
@@ -393,7 +391,7 @@ export const staticPortfolioArchive: RawPortfolioConfigItem[] = [
     titleOr: 'ପୁରୀ ସମୁଦ୍ରକୂଳରେ ଗୋଲ୍ଡେନ୍ ଆୱାର୍ କପଲ୍ ସୁଟ୍',
     category: 'cinematic_reels',
     aspect: 'portrait',
-    src: '/assets/images/Landing.png',
+    src: '/assets/images/Deepu_compressed6.jpg',
     filmStock: '4K 60fps Drone & Prime',
     locationEn: 'Puri, Odisha',
     locationOr: 'ପୁରୀ, ଓଡ଼ିଶା',
@@ -406,7 +404,7 @@ export const staticPortfolioArchive: RawPortfolioConfigItem[] = [
     titleOr: 'ଧଉଳି ଶାନ୍ତିସ୍ତୂପରେ ଐତିହ୍ୟ ଫଟୋଗ୍ରାଫି',
     category: 'cinematic_reels',
     aspect: 'portrait',
-    src: '/assets/images/Landing.png',
+    src: '/assets/images/Deepu_compressed5.jpg',
     filmStock: 'Architectural Prime & 4K Reel',
     locationEn: 'Bhubaneswar, Odisha',
     locationOr: 'ଭୁବନେଶ୍ୱର, ଓଡ଼ିଶା',
@@ -419,7 +417,7 @@ export const staticPortfolioArchive: RawPortfolioConfigItem[] = [
     titleOr: '୩୫mm ବ୍ଲାକ୍-ଆଣ୍ଡ-ହ୍ୱାଇଟ୍ କନ୍ୟା ବିଦାୟ ସ୍ମୃତି',
     category: 'analog_stills',
     aspect: 'portrait',
-    src: '/assets/images/Landing.png',
+    src: '/assets/images/Deepu_compressed7.jpg',
     filmStock: 'Kodak Tri-X 400 Monochrome Film',
     locationEn: 'Jajpur, Odisha',
     locationOr: 'ଯାଜପୁର, ଓଡ଼ିଶା',
@@ -432,7 +430,7 @@ export const staticPortfolioArchive: RawPortfolioConfigItem[] = [
     titleOr: '୩୫mm କୋଡାକ୍ ପୋର୍ଟ୍ରାରେ କନ୍ୟା ପୋଟ୍ରେଟ୍',
     category: 'analog_stills',
     aspect: 'portrait',
-    src: '/assets/images/Landing.png',
+    src: '/assets/images/Deepu_compressed2.jpg',
     filmStock: 'Kodak Portra 800 Natural Grain',
     locationEn: 'Puri, Odisha',
     locationOr: 'ପୁରୀ, ଓଡ଼ିଶା',
@@ -445,7 +443,7 @@ export const staticPortfolioArchive: RawPortfolioConfigItem[] = [
     titleOr: 'ବାପା ଓ ଝିଅଙ୍କ ଭାବବିହ୍ୱଳ ଆଲିଙ୍ଗନ',
     category: 'analog_stills',
     aspect: 'landscape',
-    src: '/assets/images/Landing.png',
+    src: '/assets/images/Deepu_compressed8.jpg',
     filmStock: 'Ilford HP5 Plus Monochrome',
     locationEn: 'Rourkela, Odisha',
     locationOr: 'ରାଉରକେଲା, ଓଡ଼ିଶା',
@@ -479,262 +477,4 @@ export function getFallbackPortfolioItems(locale: string = 'en'): LocalizedPortf
       sortOrder: item.sortOrder,
     };
   });
-}
-
-/**
- * Fallback Packages (used when database is empty or offline)
- */
-export function getFallbackPackages(locale: string = 'en'): LocalizedPackage[] {
-  const isOr = locale === 'or';
-  return [
-    {
-      slug: 'complete-both-sides-wedding',
-      title: isOr
-        ? 'ସମ୍ପୂର୍ଣ୍ଣ ବାହାଘର (ବର ଓ କନ୍ୟା ଉଭୟ ପକ୍ଷ)'
-        : 'Complete Wedding (Both Sides Unified)',
-      tagline: isOr
-        ? 'ବର ଓ କନ୍ୟା ଉଭୟ ପରିବାରର ସବୁ ରୀତିନୀତି ପାଇଁ ଆମର ଗୋଟିଏ ଅଭିଜ୍ଞ ଟିମ୍।'
-        : 'One unified senior crew covering both bride and groom celebrations seamlessly.',
-      category: 'wedding',
-      startingPrice: 110000,
-      formattedStartingPrice: isOr ? '₹୧,୧୦,୦୦୦' : '₹1,10,000',
-      startingPriceNote: isOr
-        ? '୨ ଦିନର ସମ୍ପୂର୍ଣ୍ଣ କଭରେଜ୍ • ସାରା ଓଡ଼ିଶା'
-        : 'Full 2-day coverage across Odisha',
-      baseLocation: isOr ? 'କଟକ ଷ୍ଟୁଡିଓ' : 'Cuttack Studio Base',
-      teamCrew: isOr ? '୪ ରୁ ୬ ଜଣିଆ ଟିମ୍' : '4 to 6 Dedicated Artists',
-      travelNote: isOr ? 'ସାରା ଓଡ଼ିଶାରେ ଉପଲବ୍ଧ' : 'Available across all 30 districts of Odisha',
-      duration: isOr ? '୨ ପୂରା ଦିନ' : '2 Full Days Coverage',
-      features: [],
-      deliverables: isOr
-        ? [
-            '୬୦୦+ ଏଡିଟ୍ ହୋଇଥିବା ହାଇ-ରେଜୋଲ୍ୟୁସନ୍ ଫଟୋ ଅନଲାଇନ୍ ଗ୍ୟାଲେରୀ ସହ',
-            '୪–୬ ମିନିଟ୍‌ର 4K ସିନେମାଟିକ୍ ହାଇଲାଇଟ୍ ଟ୍ରେଲର୍ ଓ ପୂରା ବାହାଘର ଭିଡିଓ',
-            'ବର ଓ କନ୍ୟା ଉଭୟ ଘରର ହଳଦୀ, ବରଯାତ୍ରୀ ଓ ବେଦୀର ଏକକାଳୀନ ସୁଟ୍',
-            'କାଠ ବକ୍ସ ସହ ୪୦ ପୃଷ୍ଠାର ପ୍ରିମିୟମ୍ ହାତତିଆରି ଲେଦର୍ ଆଲବମ୍',
-          ]
-        : [
-            '600+ hand-edited photographs delivered via private cloud gallery',
-            '4–6 minute 4K cinematic highlight trailer & full documentary film',
-            'Simultaneous coverage of bride preparation, Haldi, Baraat & Mandap vows',
-            'Master 40-page handcrafted leather album in a solid wooden vault box',
-          ],
-      tiers: [],
-      ritualsCovered: [],
-      addOns: [],
-      printAndDeliverySupport: {
-        title: '',
-        description: '',
-        items: [],
-      },
-      faqs: [],
-      seo: { metaTitle: '', metaDescription: '', keywords: [] },
-      media: {
-        src: landingMediaConfig.rates.packageMedia['complete-both-sides-wedding'].src,
-        aspectRatio: '16/9',
-        label: '',
-        descriptor: '',
-      },
-      isPopular: true,
-      displayOrder: 1,
-    },
-    {
-      slug: 'groom-side-wedding',
-      title: isOr
-        ? 'ବର ପକ୍ଷ ବାହାଘର ଫଟୋଗ୍ରାଫି ଓ 4K ସିନେମା'
-        : 'Groom Side Wedding Photography & Cinema',
-      tagline: isOr
-        ? 'ବର ହଳଦୀ, ଧୁମ୍‌ଧାମ୍ ବରଯାତ୍ରୀ, ବେଦୀ ଓ ରିସେପ୍ସନ୍‌ର ସମ୍ପୂର୍ଣ୍ଣ ସୁଟ୍।'
-        : 'High-energy Baraat processions, groom rituals, Mandap vows, and reception coverage.',
-      category: 'wedding',
-      startingPrice: 70000,
-      formattedStartingPrice: isOr ? '₹୭୦,୦୦୦' : '₹70,000',
-      startingPriceNote: isOr
-        ? 'ବର ହଳଦୀ, ବରଯାତ୍ରୀ, ବେଦୀ ଓ ରିସେପ୍ସନ୍'
-        : 'Groom Haldi, Baraat, Mandap & Reception',
-      baseLocation: isOr ? 'କଟକ ଷ୍ଟୁଡିଓ' : 'Cuttack Studio Base',
-      teamCrew: isOr ? '୩ ଜଣିଆ ଟିମ୍' : '3 Dedicated Artists',
-      travelNote: isOr ? 'ସାରା ଓଡ଼ିଶାରେ ଉପଲବ୍ଧ' : 'Available across Odisha',
-      duration: isOr ? '୧.୫ ଦିନ' : '1.5 Days Coverage',
-      features: [],
-      deliverables: isOr
-        ? [
-            '୩୫୦+ ଏଡିଟ୍ ହୋଇଥିବା ସୁନ୍ଦର ଫଟୋ ଅନଲାଇନ୍ ଗ୍ୟାଲେରୀ ସହ',
-            '୩–୫ ମିନିଟ୍‌ର 4K ସିନେମା ଟ୍ରେଲର୍ ଓ ପୂରା ରିସେପ୍ସନ୍ ଭିଡିଓ',
-            'ଗିମ୍ବଲ୍ କ୍ୟାମେରାରେ ଉତ୍ସାହଭରା ବରଯାତ୍ରୀ ଓ ପରିବାର ଡ୍ୟାନ୍ସ କଭରେଜ୍',
-            '୩୦ ପୃଷ୍ଠାର ପ୍ରିମିୟମ୍ ହାତତିଆରି ୱେଡିଂ ଆଲବମ୍',
-          ]
-        : [
-            '350+ color-graded high-resolution photographs',
-            '3–5 minute 4K cinematic highlight trailer & full ceremony film',
-            'Dynamic gimbal cinematography for Baraat procession & family celebrations',
-            '30-page handcrafted flushmount wedding album delivered home',
-          ],
-      tiers: [],
-      ritualsCovered: [],
-      addOns: [],
-      printAndDeliverySupport: {
-        title: '',
-        description: '',
-        items: [],
-      },
-      faqs: [],
-      seo: { metaTitle: '', metaDescription: '', keywords: [] },
-      media: {
-        src: landingMediaConfig.rates.packageMedia['groom-side-wedding'].src,
-        aspectRatio: '16/9',
-        label: '',
-        descriptor: '',
-      },
-      isPopular: false,
-      displayOrder: 2,
-    },
-    {
-      slug: 'bride-side-wedding',
-      title: isOr
-        ? 'କନ୍ୟା ପକ୍ଷ ବାହାଘର ଫଟୋଗ୍ରାଫି ଓ 4K ସିନେମା'
-        : 'Bride Side Wedding Photography & Cinema',
-      tagline: isOr
-        ? 'ସକାଳ ହଳଦୀ, କନ୍ୟା ଶୃଙ୍ଗାର, ବେଦୀ ହସ୍ତଗଣ୍ଠି ଓ ଭାବପୂର୍ଣ୍ଣ ବିଦାୟର ସ୍ମୃତି।'
-        : 'Intimate bridal preparation, Haldi, sacred Mandap rituals, and emotional Vidaai.',
-      category: 'wedding',
-      startingPrice: 50000,
-      formattedStartingPrice: isOr ? '₹୫୦,୦୦୦' : '₹50,000',
-      startingPriceNote: isOr
-        ? 'ହଳଦୀ, କନ୍ୟା ଶୃଙ୍ଗାର, ବେଦୀ ଓ ବିଦାୟ'
-        : 'Haldi, Bridal Portraits, Mandap & Vidaai',
-      baseLocation: isOr ? 'କଟକ ଷ୍ଟୁଡିଓ' : 'Cuttack Studio Base',
-      teamCrew: isOr ? '୩ ଜଣିଆ ଟିମ୍' : '3 Dedicated Artists',
-      travelNote: isOr ? 'ସାରା ଓଡ଼ିଶାରେ ଉପଲବ୍ଧ' : 'Available across Odisha',
-      duration: isOr ? '୧ ପୂରା ଦିନ' : '1 Full Day Coverage',
-      features: [],
-      deliverables: isOr
-        ? [
-            '୩୦୦+ ଏଡିଟ୍ ହୋଇଥିବା ଫଟୋ ଓ କନ୍ୟା ପୋଟ୍ରେଟ୍',
-            '୩–୫ ମିନିଟ୍‌ର ଭାବପୂର୍ଣ୍ଣ 4K ସିନେମା ଟ୍ରେଲର୍ ଓ ପୂରା ଭିଡିଓ',
-            'ଖଣ୍ଡୁଆ ପାଟ, ଅଳତା ଓ ଗହଣାର ସୂକ୍ଷ୍ମ କଳାତ୍ମକ ଫଟୋ',
-            '୩୦ ପୃଷ୍ଠାର ପ୍ରିମିୟମ୍ ଲେଦର୍ ବନ୍ଧାଇ ୱେଡିଂ ଆଲବମ୍',
-          ]
-        : [
-            '300+ hand-edited photographs capturing candid bridal & family moments',
-            '3–5 minute emotional 4K cinematic highlight film & full ceremony video',
-            'Detailed portraiture of Khandua Pata silk, Alta rituals, and heirloom jewelry',
-            '30-page archival flushmount wedding book delivered to your doorstep',
-          ],
-      tiers: [],
-      ritualsCovered: [],
-      addOns: [],
-      printAndDeliverySupport: {
-        title: '',
-        description: '',
-        items: [],
-      },
-      faqs: [],
-      seo: { metaTitle: '', metaDescription: '', keywords: [] },
-      media: {
-        src: landingMediaConfig.rates.packageMedia['bride-side-wedding'].src,
-        aspectRatio: '4/5',
-        label: '',
-        descriptor: '',
-      },
-      isPopular: false,
-      displayOrder: 3,
-    },
-    {
-      slug: 'pre-wedding-shoot',
-      title: isOr
-        ? 'ପ୍ରି-ୱେଡିଂ କପଲ୍ ଫଟୋ ଓ ସିନେମା ସୁଟ୍'
-        : 'Pre-Wedding Cinematic Couple Shoot',
-      tagline: isOr
-        ? 'ପୁରୀ ସମୁଦ୍ର କୂଳ, କୋଣାର୍କ ମେରାଇନ୍ ଡ୍ରାଇଭ୍ କିମ୍ବା ଆପଣଙ୍କ ପସନ୍ଦର ଜାଗାରେ ସୁନ୍ଦର କପଲ୍ ସୁଟ୍।'
-        : 'Relaxed outdoor storytelling along Puri beaches, Konark Marine Drive, or heritage locales.',
-      category: 'pre-wedding',
-      startingPrice: 25000,
-      formattedStartingPrice: isOr ? '₹୨୫,୦୦୦' : '₹25,000',
-      startingPriceNote: isOr
-        ? '୧ ଦିନ ଆଉଟଡୋର୍ ସୁଟ୍ • 4K ରିଲ୍ ସହ'
-        : '1 Full Day Outdoor Shoot • 4K Reel Included',
-      baseLocation: isOr ? 'କଟକ ଷ୍ଟୁଡିଓ' : 'Cuttack Studio Base',
-      teamCrew: isOr ? '୨ ଜଣିଆ ଟିମ୍' : '2 Dedicated Artists',
-      travelNote: isOr ? 'ପୁରୀ, କୋଣାର୍କ ଓ ଭୁବନେଶ୍ୱର' : 'Puri, Konark, Chilika & Bhubaneswar',
-      duration: isOr ? 'ସୂର୍ଯ୍ୟୋଦୟରୁ ସୂର୍ଯ୍ୟାସ୍ତ' : 'Sunrise to Sunset (1 Day)',
-      features: [],
-      deliverables: isOr
-        ? [
-            '୪୦+ ସୁନ୍ଦର ଭାବେ ଏଡିଟ୍ ହୋଇଥିବା କପଲ୍ ଫଟୋ',
-            '୬୦ ସେକେଣ୍ଡ୍‌ର 4K ରୋମାଣ୍ଟିକ୍ ଭିଡିଓ ରିଲ୍',
-            'ଓଡ଼ିଶାର ୨ଟି ସୁନ୍ଦର ଆଉଟଡୋର୍ ଲୋକେସନ୍‌ରେ ସୁଟ୍',
-            'ପୋଷାକ ଓ ଲୋକେସନ୍ ବାଛିବାରେ ଆମ ଟିମ୍‌ର ସମ୍ପୂର୍ଣ୍ଣ ସାହାଯ୍ୟ',
-          ]
-        : [
-            '40+ professionally color-graded high-resolution couple portraits',
-            '60-second 4K cinematic vertical reel for family & social sharing',
-            '2 scenic outdoor locations of your choice across Odisha',
-            'Outfit styling & golden-hour location planning with our team',
-          ],
-      tiers: [],
-      ritualsCovered: [],
-      addOns: [],
-      printAndDeliverySupport: {
-        title: '',
-        description: '',
-        items: [],
-      },
-      faqs: [],
-      seo: { metaTitle: '', metaDescription: '', keywords: [] },
-      media: {
-        src: landingMediaConfig.rates.packageMedia['pre-wedding-shoot'].src,
-        aspectRatio: '4/5',
-        label: '',
-        descriptor: '',
-      },
-      isPopular: false,
-      displayOrder: 4,
-    },
-  ];
-}
-
-/**
- * Fallback Testimonials (used when database is empty or offline)
- */
-export function getFallbackTestimonials(locale: string = 'en'): LocalizedTestimonial[] {
-  const isOr = locale === 'or';
-  return [
-    {
-      id: 'fallback-testimonial-1',
-      coupleNames: isOr ? 'ଅନନ୍ୟା ଓ ସିଦ୍ଧାର୍ଥ' : 'Ananya & Siddharth',
-      weddingLocation: isOr ? 'ପୁରୀ' : 'Puri',
-      weddingYear: isOr ? '୨୦୨୫' : '2025',
-      quote: isOr
-        ? 'ଯେତେବେଳେ ଆମ ବାହାଘର ଭିଡିଓ ଆସିଲା, ଘରର ସମସ୍ତେ ଏକାଠି ବସି ଦେଖିলে ଆଉ ଖୁସିରେ ଆଖିରେ ଲୁହ ଆସିଗଲା। ଦୀପକ ଓ ତାଙ୍କ ଟିମ୍ କେବଳ ଫଟୋ ଉଠାଇ ନଥିଲେ, ସେଦିନର ସବୁ ଅସଲି ଖୁସିକୁ ସବୁଦିନ ପାଇଁ ବଞ୍ଚাই ଦେଲେ।'
-        : 'When our wedding film arrived, our entire family sat together and cried happy tears. Deepak and his team didn’t just take pictures—they preserved how joyful and emotional that day truly felt.',
-      rating: 5,
-      featuredOnHome: true,
-      sortOrder: 1,
-    },
-    {
-      id: 'fallback-testimonial-2',
-      coupleNames: isOr ? 'ପ୍ରିୟଙ୍କା ଓ ରାହୁଲ' : 'Priyanka & Rahul',
-      weddingLocation: isOr ? 'ଭୁବନେଶ୍ୱର' : 'Bhubaneswar',
-      weddingYear: isOr ? '୨୦୨୫' : '2025',
-      quote: isOr
-        ? 'ବେଦୀ ପୂଜା ସମୟରେ ଫଟୋଗ୍ରାଫରମାନଙ୍କ ଶାନ୍ତ ବ୍ୟବହାର ଦେଖି ଆମ ବାପା-ମାଆ ବହୁତ ଖୁସି ହୋଇଥିଲେ। ସେମାନେ ପୂଜା ମଝିରେ ଜମା ବାଧା ନଦେଇ ଏତେ ସୁନ୍ଦର ଫଟୋ ଉଠାଇଛନ୍ତି ଯେ ଦେଖିଲେ ଆଶ୍ଚର୍ଯ୍ୟ ଲାଗେ।'
-        : 'Our parents were so pleased with how polite and respectful the team was during the Mandap rituals. They never interrupted the sacred vows or asked us to freeze for fake smiles.',
-      rating: 5,
-      featuredOnHome: true,
-      sortOrder: 2,
-    },
-    {
-      id: 'fallback-testimonial-3',
-      coupleNames: isOr ? 'ସ୍ନେହା ଓ ଆଦିତ୍ୟ' : 'Sneha & Aditya',
-      weddingLocation: isOr ? 'କଟକ' : 'Cuttack',
-      weddingYear: isOr ? '୨୦୨୪' : '2024',
-      quote: isOr
-        ? 'ପ୍ରିଣ୍ଟ୍ ହୋଇ ଆସିଥିବା ଆଲବମ୍‌ଟି ସତରେ ବହୁତ ସୁନ୍ଦର ହୋଇଛି। କାଠ ବକ୍ସ ଓ ମୋଟା ଫୁଜି ପେପର୍‌ର କ୍ୱାଲିଟି ଏତେ ଭଲ ଯେ ଆମ ଘରକୁ ଯିଏ ଆସୁଛନ୍ତି ସମସ୍ତେ ପ୍ରଶଂସା କରୁଛନ୍ତି।'
-        : 'The printed album is breathtaking. The 250 GSM Fuji paper and handcrafted wooden box feel like a true family heirloom that our children and grandchildren will admire.',
-      rating: 5,
-      featuredOnHome: true,
-      sortOrder: 3,
-    },
-  ];
 }

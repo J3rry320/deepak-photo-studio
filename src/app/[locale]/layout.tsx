@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import { Marcellus, Tenor_Sans, Noto_Serif_Oriya, Anek_Odia } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
-import { getMessages, getLocale } from 'next-intl/server';
+import { getMessages, getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { activeTheme } from '@/config/theme';
+import { siteConfig } from '@/config/site';
 import '../globals.css';
 
 // Classical Humanist Roman Flare Serif (Display / Headings)
@@ -23,26 +24,63 @@ const tenorSans = Tenor_Sans({
   display: 'swap',
 });
 
-// Odia Classical Display Serif
+// Odia Classical Display Serif (non-preloaded to protect Latin FCP/LCP)
 const notoSerifOriya = Noto_Serif_Oriya({
   subsets: ['oriya'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '600', '700'],
   variable: '--font-odia-serif',
   display: 'swap',
+  preload: false,
 });
 
-// Odia Editorial Body Sans
+// Odia Editorial Body Sans (non-preloaded to protect Latin FCP/LCP)
 const anekOdia = Anek_Odia({
   subsets: ['oriya'],
-  weight: ['400', '500', '600', '700', '800'],
+  weight: ['400', '600', '700'],
   variable: '--font-odia-sans',
   display: 'swap',
+  preload: false,
 });
 
-export const metadata: Metadata = {
-  title: 'DEEPAK PHOTO FILMS | 35mm Analog & Fine Art Wedding Cinema',
-  description: 'Documentary wedding photography and cinematic 35mm films. Preserving fleeting glances, heartfelt ceremonies, and timeless love across India.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [locale, t] = await Promise.all([getLocale(), getTranslations()]);
+  const isOr = locale === 'or';
+  const brandName = isOr ? siteConfig.nameOr : siteConfig.shortName;
+
+  return {
+    metadataBase: new URL(siteConfig.url),
+    applicationName: brandName,
+    category: 'Photography',
+    formatDetection: {
+      telephone: false,
+    },
+    title: {
+      default: t('seo.defaultTitle'),
+      template: `%s | ${brandName}`,
+    },
+    description: t('seo.defaultDescription'),
+    openGraph: {
+      type: 'website',
+      siteName: brandName,
+      locale: isOr ? 'or_IN' : 'en_IN',
+      alternateLocale: isOr ? ['en_IN'] : ['or_IN'],
+      images: [
+        {
+          url: siteConfig.ogImage,
+          width: 1200,
+          height: 630,
+          alt: `${brandName} — ${isOr ? siteConfig.taglineOr : siteConfig.tagline}`,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      site: siteConfig.socials.twitterHandle,
+      creator: siteConfig.socials.twitterHandle,
+      images: [siteConfig.ogImage],
+    },
+  };
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -74,6 +112,22 @@ export default async function LocaleLayout({ children }: LocaleLayoutProps) {
     '--color-accent-hover': activeTheme.colors.accentHover,
     '--color-accent-glow': activeTheme.colors.accentGlow,
     '--color-highlight': activeTheme.colors.highlight,
+
+    // Extended High-Contrast Surfaces
+    '--color-bg-cinema': activeTheme.colors.bgCinema,
+    '--color-bg-crimson-dark': activeTheme.colors.bgCrimsonDark,
+    '--color-bg-warm-parchment': activeTheme.colors.bgWarmParchment,
+    '--color-bg-warm-linen': activeTheme.colors.bgWarmLinen,
+    '--color-bg-footer-dark': activeTheme.colors.bgFooterDark,
+
+    // Extended Inverted Surface Tokens
+    '--color-text-on-dark-primary': activeTheme.colors.textOnDarkPrimary,
+    '--color-text-on-dark-muted': activeTheme.colors.textOnDarkMuted,
+    '--color-text-on-dark-faint': activeTheme.colors.textOnDarkFaint,
+    '--color-accent-on-dark': activeTheme.colors.accentOnDark,
+    '--color-accent-on-dark-hover': activeTheme.colors.accentOnDarkHover,
+    '--color-border-dark': activeTheme.colors.borderDark,
+    '--color-border-dark-subtle': activeTheme.colors.borderDarkSubtle,
   } as React.CSSProperties;
 
   return (
@@ -82,7 +136,7 @@ export default async function LocaleLayout({ children }: LocaleLayoutProps) {
       style={themeCssVariables}
       className={`${marcellus.variable} ${tenorSans.variable} ${notoSerifOriya.variable} ${anekOdia.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] selection:bg-[var(--color-highlight)] selection:text-[#ffffff]">
+      <body className="min-h-full flex flex-col bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] selection:bg-[var(--color-highlight)] selection:text-[var(--color-bg-primary)]">
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
         </NextIntlClientProvider>

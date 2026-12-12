@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
-import Lenis from 'lenis';
+import React, { useEffect } from 'react';
+import type Lenis from 'lenis';
 
 export interface SmoothScrollProps {
   children: React.ReactNode;
@@ -9,41 +9,105 @@ export interface SmoothScrollProps {
 
 /**
  * Global Smooth Scroll Provider powered by Lenis.
- * Delivers refined, momentum-based scrolling across the editorial experience.
+ * Deferred past initial paint and pauses rAF when idle or tab-hidden to keep TBT/INP low.
  */
 export function SmoothScrollProvider({ children }: SmoothScrollProps) {
-  const lenisRef = useRef<Lenis | null>(null);
-
   useEffect(() => {
-    // Respect reduced motion preference
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
 
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 1.5,
-    });
+    let isCancelled = false;
+    let lenis: Lenis | null = null;
+    let rafId: number | null = null;
+    let idleTimer: ReturnType<typeof setTimeout> | null = null;
 
-    lenisRef.current = lenis;
+    const stopLoop = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
 
-    let rafId: number;
-    function raf(time: number) {
+    const scheduleIdleStop = () => {
+      if (idleTimer !== null) clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        if (lenis && !lenis.isScrolling && Math.abs(lenis.velocity) < 0.01) {
+          stopLoop();
+        }
+      }, 1500);
+    };
+
+    const tick = (time: number) => {
+      if (isCancelled || !lenis || document.hidden) {
+        rafId = null;
+        return;
+      }
       lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
-    }
+      if (lenis.isScrolling || Math.abs(lenis.velocity) >= 0.01) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        scheduleIdleStop();
+        rafId = requestAnimationFrame(tick);
+      }
+    };
 
-    rafId = requestAnimationFrame(raf);
+    const wakeLoop = () => {
+      if (isCancelled || !lenis || document.hidden) return;
+      if (idleTimer !== null) clearTimeout(idleTimer);
+      if (rafId === null) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden) stopLoop();
+    };
+
+    const initLenis = async () => {
+      const { default: LenisCtor } = await import('lenis');
+      if (isCancelled) return;
+
+      lenis = new LenisCtor({
+        duration: 1.15,
+        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        orientation: 'vertical',
+        gestureOrientation: 'vertical',
+        smoothWheel: true,
+        wheelMultiplier: 1,
+        touchMultiplier: 1.5,
+      });
+
+      window.addEventListener('wheel', wakeLoop, { passive: true });
+      window.addEventListener('touchstart', wakeLoop, { passive: true });
+      window.addEventListener('keydown', wakeLoop, { passive: true });
+      window.addEventListener('scroll', wakeLoop, { passive: true });
+      document.addEventListener('visibilitychange', handleVisibility);
+    };
+
+    const startTimeout =
+      typeof window.requestIdleCallback === 'function'
+        ? window.requestIdleCallback(() => void initLenis(), { timeout: 1200 })
+        : setTimeout(() => void initLenis(), 250);
 
     return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-      lenisRef.current = null;
+      isCancelled = true;
+      if (typeof startTimeout === 'number') {
+        if (typeof window.cancelIdleCallback === 'function') {
+          window.cancelIdleCallback(startTimeout);
+        } else {
+          clearTimeout(startTimeout);
+        }
+      }
+      if (idleTimer !== null) clearTimeout(idleTimer);
+      stopLoop();
+      window.removeEventListener('wheel', wakeLoop);
+      window.removeEventListener('touchstart', wakeLoop);
+      window.removeEventListener('keydown', wakeLoop);
+      window.removeEventListener('scroll', wakeLoop);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      lenis?.destroy();
+      lenis = null;
     };
   }, []);
 

@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from 'next/cache';
 import { connectToDatabase } from '@/lib/db/mongodb';
 import { Testimonial, ITestimonial } from '@/models/Testimonial';
+import { cachedWithUpstash } from '@/lib/cache/upstash';
 
 export interface LocalizedTestimonial {
   id: string;
@@ -13,7 +14,7 @@ export interface LocalizedTestimonial {
   sortOrder: number;
 }
 
-function toLocalizedTestimonial(
+export function toLocalizedTestimonial(
   doc: Partial<ITestimonial> | Record<string, unknown>,
   locale: string
 ): LocalizedTestimonial {
@@ -34,7 +35,7 @@ function toLocalizedTestimonial(
 
 /**
  * Returns featured reviews for the homepage directly from MongoDB,
- * cached using Next.js 16 'use cache' directive with cacheTag('testimonials').
+ * cached using Next.js 16 'use cache' and Upstash Redis.
  */
 export async function getFeaturedTestimonials(
   locale: string = 'en'
@@ -44,13 +45,23 @@ export async function getFeaturedTestimonials(
   cacheTag('testimonials');
 
   try {
-    await connectToDatabase();
-    const docs = await Testimonial.find({ featuredOnHome: true })
-      .sort({ sortOrder: 1, createdAt: -1 })
-      .lean();
+    return await cachedWithUpstash(
+      `testimonials:home:${locale}`,
+      async () => {
+        await connectToDatabase();
+        const docs = await Testimonial.find({ featuredOnHome: true })
+          .sort({ sortOrder: 1, createdAt: -1 })
+          .lean();
 
-    return docs.map((doc) =>
-      toLocalizedTestimonial(doc as unknown as Record<string, unknown>, locale)
+        if (docs && docs.length > 0) {
+          return docs.map((doc) =>
+            toLocalizedTestimonial(doc as unknown as Record<string, unknown>, locale)
+          );
+        }
+
+        return [];
+      },
+      7 * 24 * 60 * 60
     );
   } catch (err) {
     console.warn('[Testimonials] Database connection unavailable:', err);
@@ -69,13 +80,23 @@ export async function getAllTestimonials(
   cacheTag('testimonials');
 
   try {
-    await connectToDatabase();
-    const docs = await Testimonial.find()
-      .sort({ sortOrder: 1, createdAt: -1 })
-      .lean();
+    return await cachedWithUpstash(
+      `testimonials:all:${locale}`,
+      async () => {
+        await connectToDatabase();
+        const docs = await Testimonial.find()
+          .sort({ sortOrder: 1, createdAt: -1 })
+          .lean();
 
-    return docs.map((doc) =>
-      toLocalizedTestimonial(doc as unknown as Record<string, unknown>, locale)
+        if (docs && docs.length > 0) {
+          return docs.map((doc) =>
+            toLocalizedTestimonial(doc as unknown as Record<string, unknown>, locale)
+          );
+        }
+
+        return [];
+      },
+      7 * 24 * 60 * 60
     );
   } catch (err) {
     console.warn('[Testimonials] Database connection unavailable:', err);

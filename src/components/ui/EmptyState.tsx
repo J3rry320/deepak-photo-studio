@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from '@/i18n/navigation';
 import { Button } from './Button';
 
 export interface EmptyStateProps {
@@ -6,6 +7,7 @@ export interface EmptyStateProps {
   title: string;
   description?: string;
   actionLabel?: string;
+  actionHref?: string;
   onAction?: () => void;
   className?: string;
 }
@@ -15,6 +17,7 @@ export function EmptyState({
   title,
   description,
   actionLabel,
+  actionHref,
   onAction,
   className = '',
 }: EmptyStateProps) {
@@ -28,22 +31,31 @@ export function EmptyState({
         </div>
       )}
 
-      <div className="space-y-1.5 max-w-sm">
+      <div className="space-y-1.5 max-w-md mx-auto">
         <h4 className="font-display text-lg sm:text-xl text-[var(--color-highlight)]">
           {title}
         </h4>
         {description && (
-          <p className="font-body text-xs text-[var(--color-text-muted)] leading-relaxed">
+          <p className="font-body text-xs sm:text-sm text-[var(--color-text-muted)] leading-relaxed">
             {description}
           </p>
         )}
       </div>
 
-      {actionLabel && onAction && (
+      {actionLabel && (
         <div className="pt-2">
-          <Button size="sm" onClick={onAction}>
-            {actionLabel}
-          </Button>
+          {actionHref ? (
+            <Link
+              href={actionHref}
+              className="inline-flex items-center justify-center px-5 py-2.5 text-xs font-body uppercase tracking-[0.16em] font-semibold bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-[var(--color-bg-primary)] transition-colors shadow-xs"
+            >
+              {actionLabel}
+            </Link>
+          ) : onAction ? (
+            <Button size="sm" onClick={onAction}>
+              {actionLabel}
+            </Button>
+          ) : null}
         </div>
       )}
     </div>

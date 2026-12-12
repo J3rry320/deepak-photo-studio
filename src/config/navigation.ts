@@ -1,3 +1,5 @@
+import { siteConfig } from './site';
+
 export interface NavItem {
   key: string; // Translation key or fallback label
   href: string;
@@ -42,51 +44,52 @@ export interface NavigationConfig {
 
 export const navigationConfig: NavigationConfig = {
   brand: {
-    name: 'DEEPAK PHOTO FILMS',
+    name: siteConfig.name,
     subtitleKey: 'brand.subtitle',
     locationKey: 'brand.location',
-    estYear: 'EST. 2014',
+    estYear: `EST. ${siteConfig.foundingYear}`,
   },
 
-  // Navbar main links - easily add or remove items here
+  // Navbar main links
   mainNav: [
     { key: 'nav.portfolio', href: '/portfolio' },
     { key: 'nav.stories', href: '/stories' },
     { key: 'nav.investment', href: '/services' },
-    { key: 'nav.philosophy', href: '/#about' },
+    { key: 'nav.about', href: '/about' },
+    { key: 'nav.faq', href: '/faq' },
   ],
 
   // Primary Call-To-Action button in navbar and hero
   cta: {
     key: 'nav.contact',
-    href: '/#inquire',
+    href: '/contact',
   },
 
-  // Social channels - easily add YouTube, Vimeo, Behance, etc.
+  // Social channels
   socials: [
     {
       name: 'Instagram',
-      href: 'https://instagram.com/deepakphotofilms',
+      href: siteConfig.socials.instagram,
       platform: 'instagram',
-      handle: '@deepakphotofilms',
+      handle: siteConfig.socials.instagramHandle,
     },
     {
       name: 'YouTube',
-      href: 'https://youtube.com/@deepakphotofilms',
+      href: siteConfig.socials.youtube,
       platform: 'youtube',
-      handle: 'Deepak Photo Films',
+      handle: siteConfig.socials.youtubeName,
     },
     {
       name: 'WhatsApp',
-      href: 'https://wa.me/919876543210',
+      href: siteConfig.socials.whatsapp,
       platform: 'whatsapp',
-      handle: '+91 98765 43210',
+      handle: siteConfig.contact.phone,
     },
     {
       name: 'Email',
-      href: 'mailto:contact@deepakphotofilms.com',
+      href: `mailto:${siteConfig.contact.email}`,
       platform: 'mail',
-      handle: 'contact@deepakphotofilms.com',
+      handle: siteConfig.contact.email,
     },
   ],
 
@@ -103,26 +106,33 @@ export const navigationConfig: NavigationConfig = {
     {
       titleKey: 'footer.columns.studio',
       items: [
-        { key: 'nav.about', href: '/#about' },
-        { key: 'nav.philosophy', href: '/#about' },
+        { key: 'nav.about', href: '/about' },
+        { key: 'nav.philosophy', href: '/about#craft' },
         { key: 'nav.journal', href: '/stories' },
       ],
     },
     {
       titleKey: 'footer.columns.inquire',
       items: [
-        { key: 'nav.checkDates', href: '/#inquire' },
+        { key: 'nav.checkDates', href: '/contact' },
+        { key: 'nav.faq', href: '/faq' },
         { key: 'nav.investment', href: '/services' },
-        { key: 'nav.faq', href: '/#faq' },
+      ],
+    },
+    {
+      titleKey: 'footer.columns.legal',
+      items: [
+        { key: 'nav.privacy', href: '/privacy' },
+        { key: 'nav.terms', href: '/terms' },
       ],
     },
   ],
 
   contact: {
-    email: 'hello@deepakphotofilms.com',
-    phone: '+91 98765 43210',
-    whatsapp: '+91 98765 43210',
-    location: 'Cuttack & Bhubaneswar, Odisha • Available Pan-India',
-    officeHours: 'Mon — Sat / 10:00 — 19:00 IST',
+    email: siteConfig.contact.email,
+    phone: siteConfig.contact.phone,
+    whatsapp: siteConfig.contact.whatsapp,
+    location: siteConfig.contact.locationSummary,
+    officeHours: siteConfig.contact.officeHours,
   },
 };
