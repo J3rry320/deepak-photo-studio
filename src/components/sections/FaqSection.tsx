@@ -1,10 +1,10 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { faqConfig } from '@/config/faq';
-import { MediaSlot } from '@/components/MediaSlot';
+import { ArrowUpRight } from 'lucide-react';
+import { Link } from '@/i18n/navigation';
+import { faqConfig, buildDynamicRateSummary } from '@/config/faq';
 import { Reveal, FaqAccordion, SectionHeader } from '@/components/ui';
-import { landingMediaConfig } from '@/config/landing-media';
 import { LocalizedPackage } from '@/types/service';
 
 interface FaqSectionProps {
@@ -16,33 +16,25 @@ export function FaqSection({ packages = [] }: FaqSectionProps) {
   const locale = useLocale();
   const isOr = locale === 'or';
 
-  const { portrait } = landingMediaConfig.faq;
+  const dynamicRateSummary = buildDynamicRateSummary(packages, locale);
 
-  const dynamicRateSummary =
-    packages.length > 0
-      ? isOr
-        ? `ଆମର ବର୍ତ୍ତମାନର ପ୍ୟାକେଜ୍‌ଗୁଡ଼ିକ: ${packages
-            .map((pkg) => `${pkg.title} (${pkg.formattedStartingPrice} ରୁ ଆରମ୍ଭ)`)
-            .join(', ')}। ସବୁ ପ୍ୟାକେଜ୍‌ରେ ଏଡିଟ୍ ହୋଇଥିବା ଫଟୋ, 4K ସିନେମା ଭିଡିଓ ଏବଂ କଟକର ଅଭିଜ୍ଞ ଟିମ୍ ସାମିଲ୍ ଅଛନ୍ତି।`
-        : `Our current collections start at: ${packages
-            .map((pkg) => `${pkg.title} (${pkg.formattedStartingPrice})`)
-            .join(', ')}. Every package includes edited high-resolution photos, 4K cinematic video, and our dedicated Cuttack crew.`
-      : null;
-
-  const accordionItems = faqConfig.items.map((item) => ({
+  const accordionItems = faqConfig.items.slice(0, 5).map((item) => ({
     id: item.id,
     question: t(item.questionKey),
-    answer: item.id === 'pricing' && dynamicRateSummary ? dynamicRateSummary : t(item.answerKey),
+    answer:
+      item.id === 'faq-1' && dynamicRateSummary
+        ? dynamicRateSummary
+        : t(item.answerKey),
   }));
 
   return (
     <section
       id="faq"
-      className="px-6 sm:px-10 lg:px-12 py-14 sm:py-18 lg:py-24 border-b border-[var(--color-border)] bg-[var(--color-bg-primary)] transition-colors duration-300"
+      className="px-6 sm:px-10 lg:px-12 py-14 sm:py-18 lg:py-22 border-b border-[var(--color-border)] bg-[var(--color-bg-primary)] transition-colors duration-300"
     >
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
-          {/* Left Column: Heading, Lead & Vertical 9:16 Portrait Reel */}
+          {/* Left Column: Heading, Lead & Full FAQ Link (Zero Empty Reel Box) */}
           <Reveal className="lg:col-span-5 space-y-6">
             <SectionHeader
               title={t(faqConfig.sectionTitleKey)}
@@ -50,18 +42,20 @@ export function FaqSection({ packages = [] }: FaqSectionProps) {
               align="left"
             />
 
-            <div className="max-w-xs sm:max-w-sm">
-              <MediaSlot
-                type={portrait.type}
-                src={portrait.src}
-                aspectRatio="9/16"
-                alt={isOr ? portrait.altOr : portrait.altEn}
-                className="max-h-72"
-              />
-            </div>
+            <Link
+              href="/faq"
+              className="inline-flex items-center gap-2 px-5 py-3 border border-[var(--color-border)] hover:border-[var(--color-accent)] bg-[var(--color-bg-secondary)] text-xs font-body uppercase tracking-[0.16em] text-[var(--color-highlight)] hover:text-[var(--color-accent)] font-semibold transition-colors"
+            >
+              <span>
+                {isOr
+                  ? `ସମସ୍ତ ${faqConfig.items.length}ଟି ପ୍ରଶ୍ନ ଦେଖନ୍ତୁ`
+                  : `View All ${faqConfig.items.length} Questions`}
+              </span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
           </Reveal>
 
-          {/* Right Column: Animated Editorial Accordion */}
+          {/* Right Column: Top 5 Essential Booking FAQs */}
           <Reveal delay={0.08} className="lg:col-span-7">
             <FaqAccordion
               items={accordionItems}

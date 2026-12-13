@@ -16,6 +16,11 @@ export interface IBookingRequest extends Document {
   estimatedGuests?: number;
   services: string[]; // e.g., ['photography', 'cinematography', 'pre_wedding', 'analog_35mm']
   selectedPackage?: string;
+  selectedTier?: string;
+  ceremonies?: string[];
+  celebrationSide?: string;
+  addOns?: string[];
+  flexibleDateLabel?: string;
   budgetRange?: string;
   storyNotes?: string;
   status: BookingStatus;
@@ -38,6 +43,11 @@ const BookingRequestSchema = new Schema<IBookingRequest>(
     estimatedGuests: { type: Number },
     services: { type: [String], default: [] },
     selectedPackage: { type: String, trim: true },
+    selectedTier: { type: String, trim: true },
+    ceremonies: { type: [String], default: [] },
+    celebrationSide: { type: String, trim: true },
+    addOns: { type: [String], default: [] },
+    flexibleDateLabel: { type: String, trim: true },
     budgetRange: { type: String, trim: true },
     storyNotes: { type: String, trim: true },
     status: {

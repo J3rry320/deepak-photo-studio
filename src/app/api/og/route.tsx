@@ -3,7 +3,7 @@ import { NextRequest } from 'next/server';
 import { activeTheme } from '@/config/theme';
 import { siteConfig } from '@/config/site';
 
-export const size = {
+const size = {
   width: 1200,
   height: 630,
 };

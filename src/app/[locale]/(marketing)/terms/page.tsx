@@ -99,8 +99,7 @@ export default async function TermsPage() {
         <PageHeader
           title={t('termsPage.title')}
           description={t('termsPage.lead')}
-          align="left"
-          maxWidth="4xl"
+          mandala="torana"
         />
 
         {/* Content Document */}

@@ -1,18 +1,17 @@
 import type { Metadata } from 'next';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { WorksGallerySection } from '@/components/sections/WorksGallerySection';
-import { PhilosophySection } from '@/components/sections/PhilosophySection';
 import { RatesPreviewSection } from '@/components/sections/RatesPreviewSection';
-import { ProcessSection } from '@/components/sections/ProcessSection';
+import { TrustAndProcessSection } from '@/components/sections/TrustAndProcessSection';
 import { TestimonialsSection } from '@/components/sections/TestimonialsSection';
-import { CoverageStorySection } from '@/components/sections/CoverageStorySection';
 import { InquirySection } from '@/components/sections/InquirySection';
 import { FaqSection } from '@/components/sections/FaqSection';
+import { ApiErrorBoundary } from '@/components/ui';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { getAllServices } from '@/lib/services';
-import { getAllPortfolioItems } from '@/lib/portfolio';
+import { getAllWorks } from '@/lib/works';
 import { getFeaturedTestimonials } from '@/lib/testimonials';
-import { faqConfig } from '@/config/faq';
+import { faqConfig, buildDynamicRateSummary } from '@/config/faq';
 import { siteConfig } from '@/config/site';
 import { routing } from '@/i18n/routing';
 import {
@@ -53,16 +52,26 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const locale = await getLocale();
-  const [t, packages, portfolioItems, testimonials] = await Promise.all([
+  const [t, packages, worksItems, testimonials] = await Promise.all([
     getTranslations(),
     getAllServices(locale),
-    getAllPortfolioItems(locale),
+    getAllWorks(locale),
     getFeaturedTestimonials(locale),
   ]);
 
+  const lowestStartingPrice =
+    packages.length > 0
+      ? [...packages].sort((a, b) => a.startingPrice - b.startingPrice)[0]
+          .formattedStartingPrice
+      : undefined;
+
+  const dynamicRateSummary = buildDynamicRateSummary(packages, locale);
   const topFaqs = faqConfig.items.slice(0, 5).map((item) => ({
     question: t(item.questionKey),
-    answer: t(item.answerKey),
+    answer:
+      item.id === 'faq-1' && dynamicRateSummary
+        ? dynamicRateSummary
+        : t(item.answerKey),
   }));
 
   const reviewsJsonLd = buildReviewsJsonLd(testimonials, locale);
@@ -77,31 +86,27 @@ export default async function HomePage() {
     <>
       <JsonLd data={jsonLdData} />
 
-      {/* 1. Hero & Staggered Masonry Showcase (White) */}
-      <HeroSection />
+      {/* 1. Hero & Staggered Masonry Showcase + Trust Strip (Ivory) */}
+      <HeroSection startingPrice={lowestStartingPrice} />
 
-      {/* 2. Selected Wedding Works, 4K Highlight Film & Vertical Reels (Red) */}
-      <WorksGallerySection items={portfolioItems} />
+      {/* 2. Selected Wedding Works Bento (Crimson) */}
+      <WorksGallerySection items={worksItems} />
 
-      {/* 3. Studio Philosophy & Sacred Odia Wedding Craft (Cream) */}
-      <PhilosophySection />
-
-      {/* 4. Curated Collections & Transparent Starting Rates (White) */}
+      {/* 3. Curated DB Collections & Transparent Starting Rates (Ivory) */}
       <RatesPreviewSection packages={packages} />
 
-      {/* 5. The Heirloom Journey (Cream) */}
-      <ProcessSection />
+      {/* 4. Studio Craft, 4-Step Booking Journey & 30-District Coverage (Sandalwood) */}
+      <TrustAndProcessSection />
 
-      {/* 6. Real Couples & Family Voices (Red) */}
+      {/* 5. Verified Couple & Family Voices (Crimson) */}
       <TestimonialsSection testimonials={testimonials} />
 
-      {/* 7. Odia Ceremonies & Pan-Odisha Coverage Story (White) */}
-      <CoverageStorySection packages={packages} />
+      {/* 6. Date Availability Intake & Direct WhatsApp (Sandalwood) */}
+      <ApiErrorBoundary contactHref="/contact">
+        <InquirySection packages={packages} />
+      </ApiErrorBoundary>
 
-      {/* 8. Date Availability Intake & Direct WhatsApp (Cream) */}
-      <InquirySection />
-
-      {/* 9. Essential Inquiries & Portrait Reel (White) */}
+      {/* 7. Essential Booking Inquiries (Ivory) */}
       <FaqSection packages={packages} />
     </>
   );

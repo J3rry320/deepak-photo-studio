@@ -1,21 +1,32 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Search, HelpCircle } from 'lucide-react';
-import { faqConfig, faqCategories, FaqItem } from '@/config/faq';
+import { faqConfig, faqCategories, FaqItem, buildDynamicRateSummary } from '@/config/faq';
 import { siteConfig } from '@/config/site';
 import { WhatsAppIcon } from '@/components/SocialIcons';
 import { FilterTabs, FaqAccordion, CtaBanner } from '@/components/ui';
+import { LocalizedPackage } from '@/types/service';
 
 interface FaqPageClientProps {
   initialCategory?: string;
+  packages?: LocalizedPackage[];
 }
 
-export function FaqPageClient({ initialCategory = 'all' }: FaqPageClientProps) {
+export function FaqPageClient({
+  initialCategory = 'all',
+  packages = [],
+}: FaqPageClientProps) {
   const t = useTranslations();
+  const locale = useLocale();
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [searchQuery, setSearchQuery] = useState('');
+
+  const dynamicRateSummary = useMemo(
+    () => buildDynamicRateSummary(packages, locale),
+    [packages, locale]
+  );
 
   const filterTabs = useMemo(() => {
     const allTab = {
@@ -43,20 +54,27 @@ export function FaqPageClient({ initialCategory = 'all' }: FaqPageClientProps) {
       if (!searchQuery.trim()) return true;
 
       const q = t(item.questionKey).toLowerCase();
-      const a = t(item.answerKey).toLowerCase();
+      const rawAnswer =
+        item.id === 'faq-1' && dynamicRateSummary
+          ? dynamicRateSummary
+          : t(item.answerKey);
+      const a = rawAnswer.toLowerCase();
       const query = searchQuery.toLowerCase();
 
       return q.includes(query) || a.includes(query);
     });
-  }, [selectedCategory, searchQuery, t]);
+  }, [selectedCategory, searchQuery, t, dynamicRateSummary]);
 
   const accordionItems = useMemo(() => {
     return filteredItems.map((item) => ({
       id: item.id,
       question: t(item.questionKey),
-      answer: t(item.answerKey),
+      answer:
+        item.id === 'faq-1' && dynamicRateSummary
+          ? dynamicRateSummary
+          : t(item.answerKey),
     }));
-  }, [filteredItems, t]);
+  }, [filteredItems, t, dynamicRateSummary]);
 
   const whatsappLink = `https://wa.me/${siteConfig.contact.whatsappRaw}?text=${encodeURIComponent(
     'Hello Deepak Photo Films, I have a specific question about wedding photography packages in Odisha.'

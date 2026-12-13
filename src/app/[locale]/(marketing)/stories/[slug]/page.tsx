@@ -4,9 +4,32 @@ import { getTranslations } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 import { getStoryBySlug, getAllPublishedStories } from '@/lib/stories';
 import { MediaSlot } from '@/components/MediaSlot';
-import { Calendar, MapPin } from 'lucide-react';
+import { Calendar, Film, MapPin } from 'lucide-react';
 import { siteConfig } from '@/config/site';
-import { constructMetadata, buildStoryJsonLd, buildBreadcrumbJsonLd, stripBrandSuffix } from '@/lib/seo';
+import { constructMetadata, buildStoryJsonLd, buildBreadcrumbJsonLd, stripBrandSuffix, resolveAbsoluteUrl } from '@/lib/seo';
+
+function toVideoEmbedUrl(rawUrl: string): { kind: 'iframe' | 'video'; src: string } | null {
+  const url = rawUrl.trim();
+  if (!url) return null;
+
+  if (/\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(url)) {
+    return { kind: 'video', src: url };
+  }
+
+  const ytMatch = url.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i
+  );
+  if (ytMatch?.[1]) {
+    return { kind: 'iframe', src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0` };
+  }
+
+  const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
+  if (vimeoMatch?.[1]) {
+    return { kind: 'iframe', src: `https://player.vimeo.com/video/${vimeoMatch[1]}` };
+  }
+
+  return null;
+}
 import { JsonLd } from '@/components/seo/JsonLd';
 import { Breadcrumbs, PageHeader, CtaBanner } from '@/components/ui';
 
@@ -54,10 +77,7 @@ export async function generateMetadata({
   }
 
   const cleanTitle = stripBrandSuffix(story.metaTitle || story.title);
-  const customImage =
-    story.coverImage && !story.coverImage.endsWith('Landing.png')
-      ? story.coverImage
-      : undefined;
+  const customImage = story.coverImage ? story.coverImage : undefined;
 
   return constructMetadata({
     locale,
@@ -93,7 +113,9 @@ export default async function StoryDetailPage({ params }: StoryDetailPageProps) 
     { label: story.title },
   ];
 
-  const jsonLdData = [
+  const embeddedFilm = story.filmUrl ? toVideoEmbedUrl(story.filmUrl) : null;
+
+  const jsonLdData: Record<string, unknown>[] = [
     buildStoryJsonLd(story, locale),
     buildBreadcrumbJsonLd(
       [
@@ -103,6 +125,20 @@ export default async function StoryDetailPage({ params }: StoryDetailPageProps) 
       ],
       locale
     ),
+    ...(embeddedFilm && story.filmUrl
+      ? [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'VideoObject',
+            name: story.title,
+            description: story.metaDescription || story.excerpt,
+            thumbnailUrl: resolveAbsoluteUrl(story.coverImage || siteConfig.ogImage),
+            uploadDate: story.publishedAt || story.weddingDate || '2025-01-01',
+            embedUrl: embeddedFilm.src,
+            contentUrl: story.filmUrl,
+          },
+        ]
+      : []),
   ];
 
   const hasVendorCredits = Boolean(
@@ -129,8 +165,7 @@ export default async function StoryDetailPage({ params }: StoryDetailPageProps) 
         <PageHeader
           title={story.title}
           description={story.excerpt}
-          align="left"
-          maxWidth="5xl"
+          mandala="chakra"
         >
           {/* Metadata Badges */}
           <div className="flex flex-wrap items-center justify-start gap-3 text-xs font-body text-[var(--color-text-muted)]">
@@ -170,6 +205,39 @@ export default async function StoryDetailPage({ params }: StoryDetailPageProps) 
             </div>
           )}
         </div>
+
+        {/* Highlight Film Embed (When Present in DB) */}
+        {embeddedFilm && (
+          <section className="px-6 sm:px-10 lg:px-12 pb-16">
+            <div className="max-w-5xl mx-auto space-y-4">
+              <div className="flex items-center gap-2 text-xs font-body uppercase tracking-[0.2em] text-[var(--color-accent)] font-semibold">
+                <Film className="w-4 h-4" />
+                <span>{t('stories.filmEmbedTitle')}</span>
+              </div>
+
+              {embeddedFilm.kind === 'video' ? (
+                <MediaSlot
+                  type="video"
+                  src={embeddedFilm.src}
+                  poster={story.coverImage}
+                  aspectRatio="16/9"
+                  alt={story.title}
+                />
+              ) : (
+                <div className="relative aspect-[16/9] w-full overflow-hidden border border-[var(--color-border)] bg-[var(--color-bg-secondary)] shadow-sm">
+                  <iframe
+                    src={embeddedFilm.src}
+                    title={story.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    loading="lazy"
+                    className="absolute inset-0 w-full h-full border-0"
+                  />
+                </div>
+              )}
+            </div>
+          </section>
+        )}
 
         {/* Gallery Grid of Key Ritual Moments */}
         {story.galleryImages && story.galleryImages.length > 0 && (

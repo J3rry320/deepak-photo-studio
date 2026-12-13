@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { adminClient } from '@/lib/api/admin-client';
+import { BrokenState } from '@/components/ui/BrokenState';
 import {
   Calendar,
   Mail,
@@ -27,6 +28,19 @@ export function OverviewView({ onSelectTab }: OverviewViewProps) {
   } | null>(null);
 
   const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const loadStats = useCallback(async () => {
+    setLoading(true);
+    setErrorMsg(null);
+    const res = await adminClient.stats.get();
+    if (res.success && res.stats) {
+      setStats(res.stats as unknown as typeof stats);
+    } else if (!res.success) {
+      setErrorMsg(res.error || 'Failed to load studio overview metrics.');
+    }
+    setLoading(false);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -34,6 +48,9 @@ export function OverviewView({ onSelectTab }: OverviewViewProps) {
       if (active) {
         if (res.success && res.stats) {
           setStats(res.stats as unknown as typeof stats);
+          setErrorMsg(null);
+        } else if (!res.success) {
+          setErrorMsg(res.error || 'Failed to load studio overview metrics.');
         }
         setLoading(false);
       }
@@ -95,7 +112,16 @@ export function OverviewView({ onSelectTab }: OverviewViewProps) {
         </p>
       </div>
 
-      {/* Metrics Grid */}
+      {/* Error Banner or Metrics Grid */}
+      {errorMsg && !loading ? (
+        <BrokenState
+          title="Unable to Load Console Overview"
+          description={errorMsg}
+          onRetry={loadStats}
+          retryLabel="Retry Fetch"
+          contactHref=""
+        />
+      ) : (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {statCards.map((card) => {
           const Icon = card.icon;
@@ -140,6 +166,7 @@ export function OverviewView({ onSelectTab }: OverviewViewProps) {
           );
         })}
       </div>
+      )}
 
       {/* Architecture & Live Model Status */}
       <div className="p-6 sm:p-8 border border-[var(--color-border)] bg-[var(--color-bg-secondary)] space-y-4">

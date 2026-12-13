@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
-import { landingMediaConfig } from '@/config/landing-media';
-import { MediaSlot } from '@/components/MediaSlot';
+import { getFeaturedWorks } from '@/lib/works';
 import { ProcessSection } from '@/components/sections/ProcessSection';
 import { Reveal, Breadcrumbs, PageHeader, SectionHeader, CtaBanner } from '@/components/ui';
+import { Link } from '@/i18n/navigation';
 import {
   Camera,
   Users,
@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Award,
   BookOpen,
+  ArrowUpRight,
 } from 'lucide-react';
 import { constructMetadata, buildLocalBusinessJsonLd, buildBreadcrumbJsonLd, getCanonicalUrl } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -42,10 +43,30 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AboutPage() {
   const locale = await getLocale();
-  const t = await getTranslations();
+  const [t, featuredWorks] = await Promise.all([
+    getTranslations(),
+    getFeaturedWorks(locale),
+  ]);
   const isOr = locale === 'or';
 
-  const { secondaryLandscape, leadPortraitVideo } = landingMediaConfig.philosophy;
+  const leadPortrait =
+    featuredWorks.find((item) => item.id === 'work-portrait-1') ||
+    featuredWorks.find((item) => item.aspect === 'portrait');
+  const leadLandscapes = featuredWorks
+    .filter((item) => item.aspect === 'landscape')
+    .slice(0, 2);
+
+  const headerMedia = [
+    ...(leadPortrait ? [leadPortrait] : []),
+    ...leadLandscapes,
+  ].map((item) => ({
+    src: item.src,
+    poster: item.poster,
+    type: item.mediaType,
+    aspect: item.aspect,
+    objectPosition: item.objectPosition,
+    alt: `${item.title} — ${item.location}`,
+  }));
 
   const breadcrumbs = [
     { label: isOr ? 'ମୁଖ୍ୟ' : 'Home', href: '/' },
@@ -81,34 +102,31 @@ export default async function AboutPage() {
 
         {/* Hero Masthead & Visual Composition */}
         <PageHeader
+          eyebrow={t('aboutPage.badge')}
           title={t('aboutPage.title')}
           description={t('aboutPage.lead')}
-          align="left"
-          maxWidth="7xl"
+          media={headerMedia}
+          mandala="padma"
+          actions={
+            <>
+              <Link
+                href="/contact"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-[var(--color-bg-primary)] text-xs font-body font-semibold uppercase tracking-[0.18em] transition-colors shadow-xs"
+              >
+                <span>{t('hero.ctaExplore')}</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link
+                href="/services"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 border border-[var(--color-border)] hover:border-[var(--color-accent)] bg-[var(--color-bg-primary)] text-xs font-body uppercase tracking-[0.18em] text-[var(--color-highlight)] transition-colors"
+              >
+                <span>{t('hero.ctaInquire')}</span>
+              </Link>
+            </>
+          }
         >
-          {/* Asymmetric Dual Frame Visual */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center pt-4">
-            <div className="md:col-span-7">
-              <MediaSlot
-                type={secondaryLandscape.type}
-                src={secondaryLandscape.src}
-                aspectRatio="16/9"
-                alt={isOr ? secondaryLandscape.altOr : secondaryLandscape.altEn}
-              />
-            </div>
-            <div className="md:col-span-5">
-              <MediaSlot
-                type={leadPortraitVideo.type}
-                src={leadPortraitVideo.src}
-                poster={leadPortraitVideo.poster}
-                aspectRatio="4/5"
-                alt={isOr ? leadPortraitVideo.altOr : leadPortraitVideo.altEn}
-              />
-            </div>
-          </div>
-
           {/* Quick Metrics Bar */}
-          <div className="pt-8 border-t border-[var(--color-border)] grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 text-center">
             <div className="space-y-1">
               <span className="font-display text-3xl sm:text-4xl text-[var(--color-accent)] font-medium">
                 {t('aboutPage.stats.expNum')}

@@ -33,9 +33,7 @@ export type RouteHandler = (
 ) => Promise<NextResponse> | NextResponse;
 
 type NextRouteProps = {
-  params?:
-    | Promise<Record<string, string | string[]>>
-    | Record<string, string | string[]>;
+  params: Promise<Record<string, string | string[] | undefined>>;
 };
 
 function getClientIp(req: NextRequest): string {
@@ -86,7 +84,7 @@ export function withApiGuard(options: GuardOptions, handler: RouteHandler) {
 
   return async (
     req: NextRequest,
-    routeProps?: NextRouteProps,
+    routeProps: NextRouteProps,
   ): Promise<NextResponse> => {
     const clientIp = getClientIp(req);
     const method = req.method as "GET" | "POST" | "PUT" | "DELETE" | "PATCH";

@@ -1,4 +1,21 @@
+import type { LocalizedPackage } from '@/types/service';
+
 export type FaqCategory = 'pricing' | 'coverage' | 'delivery' | 'booking';
+
+export function buildDynamicRateSummary(
+  packages: LocalizedPackage[],
+  locale: string
+): string | null {
+  if (!packages || packages.length === 0) return null;
+  const isOr = locale === 'or';
+  return isOr
+    ? `ଆମର ବର୍ତ୍ତମାନର ପ୍ୟାକେଜ୍‌ଗୁଡ଼ିକ: ${packages
+        .map((pkg) => `${pkg.title} (${pkg.formattedStartingPrice} ରୁ ଆରମ୍ଭ)`)
+        .join(', ')}। ସବୁ ପ୍ୟାକେଜ୍‌ରେ ଏଡିଟ୍ ହୋଇଥିବା ଫଟୋ, 4K ସିନେମା ଭିଡିଓ ଏବଂ କଟକର ଅଭିଜ୍ଞ ଟିମ୍ ସାମିଲ୍ ଅଛନ୍ତି।`
+    : `Our current collections start at: ${packages
+        .map((pkg) => `${pkg.title} (${pkg.formattedStartingPrice})`)
+        .join(', ')}. Every package includes edited high-resolution photos, 4K cinematic video, and our dedicated Cuttack crew.`;
+}
 
 export interface FaqItem {
   id: string;

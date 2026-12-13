@@ -94,8 +94,7 @@ export default async function PrivacyPage() {
         <PageHeader
           title={t('privacyPage.title')}
           description={t('privacyPage.lead')}
-          align="left"
-          maxWidth="4xl"
+          mandala="torana"
         />
 
         {/* Content Document */}

@@ -2,8 +2,20 @@ import { cache } from 'react';
 import { cacheLife, cacheTag } from 'next/cache';
 import { connectToDatabase } from '@/lib/db/mongodb';
 import { BlogStory, IBlogStory, StoryCategory } from '@/models/BlogStory';
-import { aspectToRatio } from '@/lib/portfolio';
 import { cachedWithUpstash } from '@/lib/cache/upstash';
+
+function aspectToRatio(aspect?: 'portrait' | 'landscape' | 'square'): string {
+  switch (aspect) {
+    case 'portrait':
+      return '4/5';
+    case 'landscape':
+      return '16/9';
+    case 'square':
+      return '1/1';
+    default:
+      return '3/2';
+  }
+}
 
 export interface LocalizedGalleryImage {
   url: string;
@@ -84,8 +96,15 @@ export function toLocalizedStory(
       decor: vendorCredits.decor ? String(vendorCredits.decor) : undefined,
     },
     seoKeywords: Array.isArray(r.seoKeywords) ? (r.seoKeywords as string[]) : [],
-    metaTitle: String((isOdia ? r.metaTitleOr : r.metaTitleEn) || r.titleEn || ''),
-    metaDescription: String((isOdia ? r.metaDescriptionOr : r.metaDescriptionEn) || r.excerptEn || ''),
+    metaTitle: String(
+      (isOdia ? r.metaTitleOr : r.metaTitleEn) || r.metaTitle || r.titleEn || ''
+    ),
+    metaDescription: String(
+      (isOdia ? r.metaDescriptionOr : r.metaDescriptionEn) ||
+        r.metaDescription ||
+        r.excerptEn ||
+        ''
+    ),
     publishedAt: r.publishedAt ? new Date(String(r.publishedAt)).toISOString() : undefined,
   };
 }

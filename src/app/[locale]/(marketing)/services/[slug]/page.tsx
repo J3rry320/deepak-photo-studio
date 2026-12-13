@@ -9,7 +9,9 @@ import { WhatsAppIcon } from '@/components/SocialIcons';
 import { siteConfig } from '@/config/site';
 import { constructMetadata, buildServiceJsonLd, buildBreadcrumbJsonLd, buildFaqJsonLd, stripBrandSuffix } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { Breadcrumbs, PageHeader, SectionHeader, CheckList, CtaBanner } from '@/components/ui';
+import { Breadcrumbs, PageHeader, SectionHeader, CheckList, ApiErrorBoundary } from '@/components/ui';
+import { PackageInquireButton } from '@/components/sections/PackageInquireButton';
+import { InquirySection } from '@/components/sections/InquirySection';
 
 interface ServiceDetailPageProps {
   params: Promise<{
@@ -74,8 +76,11 @@ export async function generateMetadata({
 
 export default async function ServiceDetailPage({ params }: ServiceDetailPageProps) {
   const { locale, slug } = await params;
-  const service = await getServiceBySlug(locale, slug);
-  const activeLocale = await getLocale();
+  const [service, allPackages, activeLocale] = await Promise.all([
+    getServiceBySlug(locale, slug),
+    getAllServices(locale),
+    getLocale(),
+  ]);
 
   if (!service) {
     notFound();
@@ -130,11 +135,21 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
         <PageHeader
           title={service.title}
           description={service.tagline}
-          align="left"
-          maxWidth="5xl"
+          media={
+            service.media?.src
+              ? [
+                  {
+                    src: service.media.src,
+                    aspect: service.media.aspectRatio === '4/5' ? 'portrait' : 'landscape',
+                    alt: service.title,
+                  },
+                ]
+              : undefined
+          }
+          mandala="yantra"
         >
           {/* Starting Price & Direct Actions */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pt-6 border-t border-[var(--color-border)]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div>
               <span className="block text-[11px] font-body uppercase tracking-[0.2em] text-[var(--color-text-faint)]">
                 {isOdia ? 'ଆରମ୍ଭ ମୂଲ୍ୟ' : 'Starting Price'}
@@ -217,20 +232,20 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
               align="left"
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
               {service.tiers.map((tier) => (
                 <div
                   key={tier.name}
-                  className={`p-8 border flex flex-col justify-between ${
+                  className={`p-6 sm:p-8 border border-t-2 flex flex-col justify-between transition-all ${
                     tier.isPopular
-                      ? 'border-[var(--color-accent)] bg-[var(--color-bg-secondary)] relative shadow-md'
-                      : 'border-[var(--color-border)] bg-[var(--color-bg-primary)]'
+                      ? 'border-[var(--color-accent)] border-t-[var(--color-accent)] bg-[var(--color-bg-secondary)] relative shadow-md'
+                      : 'border-[var(--color-border)] border-t-[var(--color-highlight)]/30 bg-[var(--color-bg-primary)] hover:border-[var(--color-accent)]'
                   }`}
                 >
-                  <div className="space-y-6">
+                  <div className="space-y-5">
                     <div className="space-y-1.5">
                       {tier.isPopular && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-body uppercase tracking-[0.2em] text-[var(--color-accent)] font-semibold">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 border border-[var(--color-accent)]/40 bg-[var(--color-bg-primary)] text-[10px] font-body uppercase tracking-[0.18em] text-[var(--color-accent)] font-semibold">
                           <Sparkles className="w-3 h-3" />
                           <span>{isOdia ? 'ସର୍ବାଧିକ ପସନ୍ଦ' : 'Most Popular Choice'}</span>
                         </span>
@@ -238,13 +253,16 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
                       <h3 className="font-display text-2xl text-[var(--color-highlight)]">
                         {tier.name}
                       </h3>
-                      <p className="text-xs font-body text-[var(--color-text-muted)]">
+                      <p className="text-xs sm:text-[13px] font-body text-[var(--color-text-muted)] leading-relaxed">
                         {tier.tagline}
                       </p>
                     </div>
 
-                    <div className="py-4 border-y border-[var(--color-border)]">
-                      <span className="font-display text-3xl text-[var(--color-highlight)]">
+                    <div className="py-4 border-y border-[var(--color-border)] flex items-baseline justify-between gap-2">
+                      <span className="text-[10px] font-body uppercase tracking-[0.16em] text-[var(--color-text-faint)]">
+                        {isOdia ? 'ପ୍ୟାକେଜ୍ ମୂଲ୍ୟ' : 'Collection Price'}
+                      </span>
+                      <span className="font-display text-2xl sm:text-3xl text-[var(--color-highlight)]">
                         {tier.priceDisplay}
                       </span>
                     </div>
@@ -252,18 +270,15 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
                     <CheckList items={tier.deliverables} columns={1} />
                   </div>
 
-                  <div className="pt-8">
-                    <a
-                      href="#book"
-                      className={`w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 text-xs font-body uppercase tracking-[0.2em] transition-colors ${
-                        tier.isPopular
-                          ? 'bg-[var(--color-accent)] text-[var(--color-bg-primary)] font-semibold hover:bg-[var(--color-accent-hover)] shadow-xs'
-                          : 'border border-[var(--color-border)] text-[var(--color-highlight)] hover:border-[var(--color-accent)]'
-                      }`}
-                    >
-                      <span>{isOdia ? 'ଏହି ପ୍ୟାକେଜ୍ ବୁକ୍ କରନ୍ତୁ' : 'Select This Tier'}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </a>
+                  <div className="pt-7">
+                    <PackageInquireButton
+                      packageSlug={service.slug}
+                      tierName={tier.name}
+                      targetId="book"
+                      variant={tier.isPopular ? 'primary' : 'outline'}
+                      label={isOdia ? 'ଏହି ପ୍ୟାକେଜ୍ ବୁକ୍ କରନ୍ତୁ' : 'Select This Tier'}
+                      className="w-full py-3.5"
+                    />
                   </div>
                 </div>
               ))}
@@ -370,31 +385,14 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
           </section>
         )}
 
-        {/* Booking Intake CTA Banner */}
-        <div id="book">
-          <CtaBanner
-            variant="section"
-            align="center"
-            title={isOdia ? `ବୁକ୍ କରନ୍ତୁ: ${service.title}` : `Inquire for ${service.title}`}
-            description={
-              isOdia
-                ? 'କଟକରୁ ଆମ ଟିମ୍ ଓଡ଼ିଶାର ଯେକୌଣସି ସ୍ଥାନକୁ ଯାତ୍ରା କରିଥାନ୍ତି। ଆପଣଙ୍କ ତାରିଖ ଜଣାନ୍ତୁ।'
-                : 'Our 3-artist Cuttack team accepts a limited number of weddings per season. Contact us to reserve your dates.'
-            }
-            primaryAction={{
-              label: isOdia ? 'ହ୍ୱାଟ୍ସଆପ୍‌ରେ ତୁରନ୍ତ କଥା ହୁଅନ୍ତୁ' : 'Instant WhatsApp Reservation',
-              href: whatsappUrl,
-              isExternal: true,
-              icon: <WhatsAppIcon className="w-4 h-4 text-[var(--color-bg-primary)]" />,
-              showArrow: false,
-            }}
-            secondaryAction={{
-              label: isOdia ? 'ୱେବସାଇଟ୍ ଫର୍ମ ପୂରଣ କରନ୍ତୁ' : 'Fill Online Inquiry Form',
-              href: `/contact?service=${service.slug}`,
-              showArrow: true,
-            }}
+        {/* In-Place Guided Booking Questionnaire Pre-Selected to This Collection */}
+        <ApiErrorBoundary contactHref={`/contact?service=${service.slug}`}>
+          <InquirySection
+            id="book"
+            initialService={service.slug}
+            packages={allPackages.length > 0 ? allPackages : [service]}
           />
-        </div>
+        </ApiErrorBoundary>
       </div>
     </>
   );

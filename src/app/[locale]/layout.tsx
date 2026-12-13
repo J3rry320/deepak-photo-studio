@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Marcellus, Tenor_Sans, Noto_Serif_Oriya, Anek_Odia } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getLocale, getTranslations } from 'next-intl/server';
@@ -42,6 +42,11 @@ const anekOdia = Anek_Odia({
   preload: false,
 });
 
+export const viewport: Viewport = {
+  themeColor: activeTheme.colors.highlight,
+  colorScheme: 'light',
+};
+
 export async function generateMetadata(): Promise<Metadata> {
   const [locale, t] = await Promise.all([getLocale(), getTranslations()]);
   const isOr = locale === 'or';
@@ -51,6 +56,12 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(siteConfig.url),
     applicationName: brandName,
     category: 'Photography',
+    manifest: '/manifest.webmanifest',
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: 'default',
+      title: brandName,
+    },
     formatDetection: {
       telephone: false,
     },

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 import { getAllPublishedStories } from '@/lib/stories';
+import { getAllWorks } from '@/lib/works';
 import { StoriesArchiveClient } from './StoriesArchiveClient';
 import { constructMetadata, buildBreadcrumbJsonLd, getCanonicalUrl } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -20,20 +21,25 @@ export async function generateMetadata(): Promise<Metadata> {
     pathname: 'stories',
     title: t('stories.archiveTitle'),
     description: t('stories.archiveLead'),
-    ogEyebrow: `${siteConfig.shortName} • Stories`,
+    ogEyebrow: `${siteConfig.shortName} • Stories & Visual Archive`,
     keywords: [
       'Odia Real Wedding Stories',
+      'Odia Wedding Photo Gallery',
       `Puri Wedding Blog ${siteConfig.shortName}`,
       'Cuttack Traditional Wedding Film',
       'Khandua Pata Wedding Traditions Guide',
+      '35mm Wedding Film Stills Odisha',
     ],
   });
 }
 
 export default async function StoriesArchivePage() {
   const locale = await getLocale();
-  const t = await getTranslations();
-  const stories = await getAllPublishedStories(locale);
+  const [t, stories, works] = await Promise.all([
+    getTranslations(),
+    getAllPublishedStories(locale),
+    getAllWorks(locale),
+  ]);
   const isOr = locale === 'or';
 
   const breadcrumbs = [
@@ -44,7 +50,7 @@ export default async function StoriesArchivePage() {
   const jsonLdData = [
     {
       '@context': 'https://schema.org',
-      '@type': 'Blog',
+      '@type': ['Blog', 'CollectionPage'],
       name: t('stories.archiveTitle'),
       description: t('stories.archiveLead'),
       url: getCanonicalUrl(locale, 'stories'),
@@ -69,9 +75,9 @@ export default async function StoriesArchivePage() {
       <div className="min-h-screen bg-[var(--color-bg-primary)] text-[var(--color-text-primary)]">
         <Breadcrumbs
           items={breadcrumbs}
-          rightBadge={isOr ? 'ବାହାଘର କାହାଣୀ' : 'Real Wedding Stories'}
+          rightBadge={isOr ? 'ବାହାଘର କାହାଣୀ ଓ ଫଟୋ' : 'Stories & Visual Archive'}
         />
-        <StoriesArchiveClient stories={stories} />
+        <StoriesArchiveClient stories={stories} works={works} />
       </div>
     </>
   );

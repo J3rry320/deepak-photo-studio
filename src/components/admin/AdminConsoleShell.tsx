@@ -20,6 +20,7 @@ import { EnquiriesView } from './views/EnquiriesView';
 import { PackagesView } from './views/PackagesView';
 import { StoriesView } from './views/StoriesView';
 import { TestimonialsView } from './views/TestimonialsView';
+import { ApiErrorBoundary } from '@/components/ui';
 
 type TabKey =
   | 'overview'
@@ -117,14 +118,20 @@ export function AdminConsoleShell() {
 
       {/* Main Tabbed Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-8 lg:p-10">
-        {activeTab === 'overview' && (
-          <OverviewView onSelectTab={(tab) => handleTabChange(tab as TabKey)} />
-        )}
-        {activeTab === 'bookings' && <BookingsView />}
-        {activeTab === 'enquiries' && <EnquiriesView />}
-        {activeTab === 'packages' && <PackagesView />}
-        {activeTab === 'stories' && <StoriesView />}
-        {activeTab === 'testimonials' && <TestimonialsView />}
+        <ApiErrorBoundary
+          key={activeTab}
+          title="Unable to Render Studio Console Section"
+          description="An unexpected error occurred loading this console tab. Please try reloading."
+        >
+          {activeTab === 'overview' && (
+            <OverviewView onSelectTab={(tab) => handleTabChange(tab as TabKey)} />
+          )}
+          {activeTab === 'bookings' && <BookingsView />}
+          {activeTab === 'enquiries' && <EnquiriesView />}
+          {activeTab === 'packages' && <PackagesView />}
+          {activeTab === 'stories' && <StoriesView />}
+          {activeTab === 'testimonials' && <TestimonialsView />}
+        </ApiErrorBoundary>
       </main>
     </div>
   );

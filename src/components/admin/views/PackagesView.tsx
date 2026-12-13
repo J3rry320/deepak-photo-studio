@@ -6,6 +6,7 @@ import { AdminDataTable, ColumnDef } from '../AdminDataTable';
 import { AdminPageHeader } from '../AdminPageHeader';
 import { AdminEntityModal } from '../AdminEntityModal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { BrokenState } from '@/components/ui/BrokenState';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Textarea } from '@/components/ui/Textarea';
@@ -61,6 +62,7 @@ const categoryOptions = [
 export function PackagesView() {
   const [packages, setPackages] = useState<PackageRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
 
@@ -73,6 +75,8 @@ export function PackagesView() {
   const [isDeleting, setIsDeleting] = useState(false);
 
   const fetchPackages = useCallback(async () => {
+    setLoading(true);
+    setFetchError(null);
     const params: Record<string, string> = {};
     if (search) params.q = search;
     if (categoryFilter !== 'all') params.category = categoryFilter;
@@ -80,6 +84,8 @@ export function PackagesView() {
     const res = await adminClient.packages.list(params);
     if (res.success && Array.isArray(res.data)) {
       setPackages(res.data as PackageRecord[]);
+    } else if (!res.success) {
+      setFetchError(res.error || 'Failed to load wedding packages.');
     }
     setLoading(false);
   }, [search, categoryFilter]);
@@ -94,6 +100,9 @@ export function PackagesView() {
       if (active) {
         if (res.success && Array.isArray(res.data)) {
           setPackages(res.data as PackageRecord[]);
+          setFetchError(null);
+        } else if (!res.success) {
+          setFetchError(res.error || 'Failed to load wedding packages.');
         }
         setLoading(false);
       }
@@ -239,26 +248,36 @@ export function PackagesView() {
         }
       />
 
-      <AdminDataTable
-        columns={columns}
-        data={packages}
-        isLoading={loading}
-        emptyTitle="No packages found"
-        emptyDescription="No studio package pricing collections match your current filter."
-        onEdit={(item) => handleOpenEdit(item)}
-        onDelete={(item) => setDeleteSlug(item.slug)}
-        actionsRenderer={(item) => (
-          <a
-            href={`/services/${item.slug}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
-            title="View Live Page"
-          >
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
-        )}
-      />
+      {fetchError && !loading ? (
+        <BrokenState
+          title="Unable to Load Packages"
+          description={fetchError}
+          onRetry={fetchPackages}
+          retryLabel="Retry Fetch"
+          contactHref=""
+        />
+      ) : (
+        <AdminDataTable
+          columns={columns}
+          data={packages}
+          isLoading={loading}
+          emptyTitle="No packages found"
+          emptyDescription="No studio package pricing collections match your current filter."
+          onEdit={(item) => handleOpenEdit(item)}
+          onDelete={(item) => setDeleteSlug(item.slug)}
+          actionsRenderer={(item) => (
+            <a
+              href={`/services/${item.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-accent)] transition-colors"
+              title="View Live Page"
+            >
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
+          )}
+        />
+      )}
 
       {/* Package Form Modal */}
       <AdminEntityModal

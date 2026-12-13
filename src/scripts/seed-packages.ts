@@ -175,7 +175,7 @@ export const initialPackages: Partial<IPackage>[] = [
       keywords: ['odia wedding photography', 'cuttack wedding films', 'bhubaneswar candid photography', 'puri wedding cinema'],
     },
     media: {
-      src: '/assets/images/Landing.png',
+      src: '/assets/images/Deepu_compressed.jpg',
       aspectRatio: '16/9',
       labelEn: 'CUTTACK & BHUBANESWAR',
       labelOr: 'କଟକ ଓ ଭୁବନେଶ୍ୱର',
@@ -283,7 +283,7 @@ export const initialPackages: Partial<IPackage>[] = [
       keywords: ['groom baraat photography', 'odia baraat cinema', 'cuttack wedding reception'],
     },
     media: {
-      src: '/assets/images/Landing.png',
+      src: '/assets/images/Deepu_compressed8.jpg',
       aspectRatio: '16/9',
       labelEn: 'BARAAT & RECEPTION',
       labelOr: 'ବରଯାତ୍ରୀ ଓ ରିସେପ୍ସନ୍',
@@ -497,7 +497,7 @@ export const initialPackages: Partial<IPackage>[] = [
       keywords: ['puri pre wedding shoot', 'konark marine drive photoshoot', 'bhubaneswar couple photography'],
     },
     media: {
-      src: '/assets/images/Landing.png',
+      src: '/assets/images/Deepu_compressed9.jpg',
       aspectRatio: '16/9',
       labelEn: 'PURI & KONARK COASTLINE',
       labelOr: 'ପୁରୀ ଓ କୋଣାର୍କ ସମୁଦ୍ରକୂଳ',

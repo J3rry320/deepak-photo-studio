@@ -52,9 +52,9 @@ export const navigationConfig: NavigationConfig = {
 
   // Navbar main links
   mainNav: [
-    { key: 'nav.portfolio', href: '/portfolio' },
     { key: 'nav.stories', href: '/stories' },
     { key: 'nav.investment', href: '/services' },
+    { key: 'nav.locations', href: '/locations' },
     { key: 'nav.about', href: '/about' },
     { key: 'nav.faq', href: '/faq' },
   ],
@@ -98,9 +98,9 @@ export const navigationConfig: NavigationConfig = {
     {
       titleKey: 'footer.columns.archive',
       items: [
-        { key: 'nav.portfolio', href: '/portfolio' },
         { key: 'nav.stories', href: '/stories' },
         { key: 'nav.investment', href: '/services' },
+        { key: 'nav.locations', href: '/locations' },
       ],
     },
     {
@@ -108,7 +108,7 @@ export const navigationConfig: NavigationConfig = {
       items: [
         { key: 'nav.about', href: '/about' },
         { key: 'nav.philosophy', href: '/about#craft' },
-        { key: 'nav.journal', href: '/stories' },
+        { key: 'nav.journal', href: '/stories#visual-archive' },
       ],
     },
     {

@@ -97,7 +97,6 @@ export const adminClient = {
       enquiries: { unread: number; total: number };
       packages: { active: number };
       stories: { published: number; total: number };
-      portfolio: { total: number };
       testimonials: { total: number };
     }>('/api/admin/stats'),
   },

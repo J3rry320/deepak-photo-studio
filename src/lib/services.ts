@@ -95,17 +95,22 @@ export function toLocalizedPackage(
   };
 }
 
+export interface ServicesFetchResult {
+  data: LocalizedPackage[];
+  error?: string;
+}
+
 /**
- * Returns all active packages localized for the requested locale directly from MongoDB,
- * cached using Next.js 16 'use cache' and Upstash Redis (7-day persistent cache).
+ * Returns active packages along with an optional error indicator when the database
+ * is temporarily unreachable so UI boundaries can distinguish DB failure from empty state.
  */
-export async function getAllServices(locale: string = 'en'): Promise<LocalizedPackage[]> {
+export async function getAllServicesResult(locale: string = 'en'): Promise<ServicesFetchResult> {
   'use cache';
   cacheLife('hours');
   cacheTag('packages');
 
   try {
-    return await cachedWithUpstash(
+    const data = await cachedWithUpstash(
       `packages:all:${locale}`,
       async () => {
         await connectToDatabase();
@@ -117,10 +122,23 @@ export async function getAllServices(locale: string = 'en'): Promise<LocalizedPa
       },
       7 * 24 * 60 * 60
     );
+    return { data };
   } catch (err) {
     console.warn('[Services] Database connection unavailable:', err);
-    return [];
+    return {
+      data: [],
+      error: err instanceof Error ? err.message : 'Unable to connect to packages database.',
+    };
   }
+}
+
+/**
+ * Returns all active packages localized for the requested locale directly from MongoDB,
+ * cached using Next.js 16 'use cache' and Upstash Redis (7-day persistent cache).
+ */
+export async function getAllServices(locale: string = 'en'): Promise<LocalizedPackage[]> {
+  const result = await getAllServicesResult(locale);
+  return result.data;
 }
 
 /**

@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { adminClient } from '@/lib/api/admin-client';
 import { AdminDataTable, ColumnDef } from '../AdminDataTable';
 import { AdminPageHeader } from '../AdminPageHeader';
 import { AdminStatusPicker } from '../AdminStatusPicker';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { BrokenState } from '@/components/ui/BrokenState';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -24,6 +25,12 @@ interface BookingRecord extends Record<string, unknown> {
   venue?: string;
   services: string[];
   selectedPackage?: string;
+  selectedTier?: string;
+  ceremonies?: string[];
+  celebrationSide?: string;
+  addOns?: string[];
+  estimatedGuests?: number;
+  flexibleDateLabel?: string;
   storyNotes?: string;
   status: string;
   createdAt: string;
@@ -40,12 +47,29 @@ const statusOptions = [
 export function BookingsView() {
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
   const [selectedBooking, setSelectedBooking] = useState<BookingRecord | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  const loadBookings = useCallback(async () => {
+    setLoading(true);
+    setFetchError(null);
+    const params: Record<string, string> = {};
+    if (search) params.q = search;
+    if (statusFilter !== 'all') params.status = statusFilter;
+
+    const res = await adminClient.bookings.list(params);
+    if (res.success && Array.isArray(res.data)) {
+      setBookings(res.data as BookingRecord[]);
+    } else if (!res.success) {
+      setFetchError(res.error || 'Failed to load wedding booking requests.');
+    }
+    setLoading(false);
+  }, [search, statusFilter]);
 
   useEffect(() => {
     let active = true;
@@ -57,6 +81,9 @@ export function BookingsView() {
       if (active) {
         if (res.success && Array.isArray(res.data)) {
           setBookings(res.data as BookingRecord[]);
+          setFetchError(null);
+        } else if (!res.success) {
+          setFetchError(res.error || 'Failed to load wedding booking requests.');
         }
         setLoading(false);
       }
@@ -182,15 +209,25 @@ export function BookingsView() {
         }
       />
 
-      <AdminDataTable
-        columns={columns}
-        data={bookings}
-        isLoading={loading}
-        emptyTitle="No booking requests found"
-        emptyDescription="No wedding reservation requests match your current search or filter."
-        onView={(item) => setSelectedBooking(item)}
-        onDelete={(item) => setDeleteId(item._id)}
-      />
+      {fetchError && !loading ? (
+        <BrokenState
+          title="Unable to Load Booking Requests"
+          description={fetchError}
+          onRetry={loadBookings}
+          retryLabel="Retry Fetch"
+          contactHref=""
+        />
+      ) : (
+        <AdminDataTable
+          columns={columns}
+          data={bookings}
+          isLoading={loading}
+          emptyTitle="No booking requests found"
+          emptyDescription="No wedding reservation requests match your current search or filter."
+          onView={(item) => setSelectedBooking(item)}
+          onDelete={(item) => setDeleteId(item._id)}
+        />
+      )}
 
       {/* Booking Details Modal */}
       {selectedBooking && (
@@ -315,7 +352,50 @@ export function BookingsView() {
                     Package: {selectedBooking.selectedPackage}
                   </Badge>
                 )}
+                {selectedBooking.selectedTier && (
+                  <Badge variant="crimson">
+                    Tier: {selectedBooking.selectedTier}
+                  </Badge>
+                )}
+                {selectedBooking.celebrationSide && (
+                  <Badge variant="neutral">
+                    Side: {selectedBooking.celebrationSide}
+                  </Badge>
+                )}
+                {selectedBooking.estimatedGuests && (
+                  <Badge variant="neutral">
+                    Guests: ~{selectedBooking.estimatedGuests}
+                  </Badge>
+                )}
               </div>
+              {selectedBooking.ceremonies && selectedBooking.ceremonies.length > 0 && (
+                <div className="pt-2">
+                  <span className="text-[10px] uppercase tracking-wider text-[var(--color-text-faint)] block mb-1">
+                    Ceremonies:
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {selectedBooking.ceremonies.map((c, idx) => (
+                      <Badge key={idx} variant="neutral">
+                        {c}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {selectedBooking.addOns && selectedBooking.addOns.length > 0 && (
+                <div className="pt-2">
+                  <span className="text-[10px] uppercase tracking-wider text-[var(--color-text-faint)] block mb-1">
+                    Add-Ons:
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {selectedBooking.addOns.map((a, idx) => (
+                      <Badge key={idx} variant="gold">
+                        {a}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Notes / Story */}

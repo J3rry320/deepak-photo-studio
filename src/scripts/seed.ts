@@ -6,9 +6,9 @@
  *   2. Editorial Blog Stories (seed-stories.ts)
  *   3. Client Testimonials & Reviews (seed-testimonials.ts)
  *
- * NOTE: Portfolio visual media is compiled statically at build-time
- * from `src/config/landing-media.ts` (Option A Architecture), leaving
- * zero runtime database dependencies for wedding imagery.
+ * NOTE: Visual works media is compiled statically at build-time
+ * from `src/config/works.ts`, leaving zero runtime database
+ * dependencies for wedding imagery.
  */
 
 import mongoose from "mongoose";

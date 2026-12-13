@@ -44,7 +44,7 @@ export default function RootNotFound() {
           </Link>
 
           <Link
-            href="/portfolio"
+            href="/stories"
             className="p-5 border border-[var(--color-border)] bg-[var(--color-bg-secondary)]/50 hover:border-[var(--color-accent)] transition-colors group flex items-start gap-4"
           >
             <div className="w-9 h-9 rounded-sm border border-[var(--color-border)] bg-[var(--color-bg-primary)] flex items-center justify-center text-[var(--color-accent)] shrink-0">
@@ -52,10 +52,10 @@ export default function RootNotFound() {
             </div>
             <div>
               <h2 className="font-display text-base text-[var(--color-highlight)] group-hover:text-[var(--color-accent)] transition-colors">
-                {t('notFoundPage.ctaPortfolio')}
+                {t('notFoundPage.ctaStories')}
               </h2>
               <span className="text-[11px] font-body text-[var(--color-text-muted)]">
-                Browse real Odia weddings & 35mm stills
+                Browse real Odia weddings &amp; 35mm stills
               </span>
             </div>
           </Link>
