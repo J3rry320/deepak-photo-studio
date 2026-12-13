@@ -41,7 +41,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: '/api/:path*',
+        source: '/api/:path((?!og$).*)',
         headers: [
           {
             key: 'X-Robots-Tag',

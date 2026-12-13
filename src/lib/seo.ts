@@ -103,7 +103,7 @@ function resolveOpenGraphImage({
   alt: string;
 } {
   const brandLabel = locale === 'or' ? siteConfig.nameOr : siteConfig.shortName;
-  const alt = `${title} | ${brandLabel}`;
+  const alt = title.includes(brandLabel) ? title : `${title} | ${brandLabel}`;
 
   if (image && image.trim() !== '') {
     const resolved = resolveAbsoluteUrl(image.trim());

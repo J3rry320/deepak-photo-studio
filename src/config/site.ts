@@ -67,7 +67,14 @@ export interface SiteConfig {
   };
 }
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://deepakphotofilms.online').replace(/\/+$/, '');
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : process.env.NODE_ENV === 'development'
+      ? `http://localhost:${process.env.PORT || 3000}`
+      : 'https://deepakphotofilms.online')
+).replace(/\/+$/, '');
 
 export const siteConfig: SiteConfig = {
   name: 'DEEPAK PHOTO FILMS',

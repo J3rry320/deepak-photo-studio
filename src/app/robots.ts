@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
+        allow: ['/', '/api/og'],
         disallow: [
           '/admin',
           '/admin/*',
@@ -21,7 +21,7 @@ export default function robots(): MetadataRoute.Robots {
       },
       {
         userAgent: ['GPTBot', 'ChatGPT-User', 'PerplexityBot', 'ClaudeBot', 'AnthropicAI', 'Google-Extended'],
-        allow: ['/', '/llms.txt', '/llms-full.txt'],
+        allow: ['/', '/api/og', '/llms.txt', '/llms-full.txt'],
         disallow: ['/admin', '/admin/*', '/api/*'],
       },
     ],

@@ -38,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
     titleAbsolute: true,
     description: t('seo.homeDescription'),
     ogEyebrow: isOr ? siteConfig.nameOr : siteConfig.tagline,
-    ogSubtitle: isOr ? siteConfig.taglineOr : siteConfig.contact.locationSummary,
+    ogSubtitle: isOr ? siteConfig.taglineOr : t('hero.subheading'),
     keywords: [
       siteConfig.shortName,
       'Odia Wedding Photography',
